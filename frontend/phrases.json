@@ -1,0 +1,834 @@
+{
+  "Explore": {
+    "hi": "खोजें",
+    "hinglish": "Explore"
+  },
+  "My learning": {
+    "hi": "मेरी पढ़ाई",
+    "hinglish": "Meri learning"
+  },
+  "Saved": {
+    "hi": "सहेजे गए",
+    "hinglish": "Saved"
+  },
+  "Questions": {
+    "hi": "सवाल",
+    "hinglish": "Sawaal"
+  },
+  "Share a skill": {
+    "hi": "हुनर सिखाएँ",
+    "hinglish": "Skill sikhayein"
+  },
+  "Learner": {
+    "hi": "सीखने वाले",
+    "hinglish": "Learner"
+  },
+  "Elder": {
+    "hi": "सिखाने वाले",
+    "hinglish": "Elder"
+  },
+  "Log out": {
+    "hi": "लॉग आउट",
+    "hinglish": "Log out"
+  },
+  "Learn from experience": {
+    "hi": "अनुभव से सीखें",
+    "hinglish": "Experience se seekhein"
+  },
+  "How do you know": {
+    "hi": "कैसे पता चलता है",
+    "hinglish": "Kaise pata chale"
+  },
+  "when it’s ready?": {
+    "hi": "कि ये तैयार है?",
+    "hinglish": "ki ye ready hai?"
+  },
+  "Learn the little signs that years of practice teach us.": {
+    "hi": "वो छोटी-छोटी निशानियाँ सीखें जो बरसों के अभ्यास से समझ आती हैं।",
+    "hinglish": "Woh chhote signs samjhein jo saalon ki practice se pata chalte hain."
+  },
+  "Create your account": {
+    "hi": "अपना खाता बनाएँ",
+    "hinglish": "Apna account banayein"
+  },
+  "Welcome back": {
+    "hi": "फिर से स्वागत है",
+    "hinglish": "Phir se swagat hai"
+  },
+  "How would you like to use Andaaza?": {
+    "hi": "आप सीखना चाहते हैं या सिखाना?",
+    "hinglish": "Aap seekhna chahte hain ya sikhana?"
+  },
+  "Log in to continue learning or teaching.": {
+    "hi": "सीखने या सिखाने के लिए लॉग इन करें।",
+    "hinglish": "Seekhne ya sikhane ke liye log in karein."
+  },
+  "Save lessons, practise and ask questions.": {
+    "hi": "पाठ सहेजें, अभ्यास करें और सवाल पूछें।",
+    "hinglish": "Lessons save karein, practice karein aur sawaal poochhein."
+  },
+  "Record your skills and answer learners’ questions.": {
+    "hi": "अपना हुनर रिकॉर्ड करें और सवालों के जवाब दें।",
+    "hinglish": "Apni skill record karein aur learners ke sawaalon ka jawab dein."
+  },
+  "Display name": {
+    "hi": "आपका नाम",
+    "hinglish": "Aapka naam"
+  },
+  "Your name": {
+    "hi": "अपना नाम लिखें",
+    "hinglish": "Apna naam likhein"
+  },
+  "Email": {
+    "hi": "ईमेल",
+    "hinglish": "Email"
+  },
+  "Password": {
+    "hi": "पासवर्ड",
+    "hinglish": "Password"
+  },
+  "Your password": {
+    "hi": "अपना पासवर्ड लिखें",
+    "hinglish": "Apna password likhein"
+  },
+  "At least 12 characters": {
+    "hi": "कम से कम 12 अक्षर",
+    "hinglish": "Kam se kam 12 characters"
+  },
+  "Hide password": {
+    "hi": "पासवर्ड छिपाएँ",
+    "hinglish": "Password chhupayein"
+  },
+  "Show password": {
+    "hi": "पासवर्ड दिखाएँ",
+    "hinglish": "Password dikhayein"
+  },
+  "Please wait…": {
+    "hi": "थोड़ा रुकें…",
+    "hinglish": "Thoda rukein…"
+  },
+  "Create account": {
+    "hi": "खाता बनाएँ",
+    "hinglish": "Account banayein"
+  },
+  "Log in": {
+    "hi": "लॉग इन करें",
+    "hinglish": "Log in"
+  },
+  "Sign up": {
+    "hi": "नया खाता बनाएँ",
+    "hinglish": "Sign up"
+  },
+  "Already have an account?": {
+    "hi": "पहले से खाता है?",
+    "hinglish": "Account hai?"
+  },
+  "New to Andaaza?": {
+    "hi": "पहली बार आए हैं?",
+    "hinglish": "Pehli baar aaye hain?"
+  },
+  "Opening Andaaza…": {
+    "hi": "अंदाज़ा खुल रहा है…",
+    "hinglish": "Andaaza khul raha hai…"
+  },
+  "Loading lessons…": {
+    "hi": "पाठ लोड हो रहे हैं…",
+    "hinglish": "Lessons load ho rahe hain…"
+  },
+  "Retry": {
+    "hi": "फिर कोशिश करें",
+    "hinglish": "Phir try karein"
+  },
+  "Search lessons": {
+    "hi": "पाठ खोजें",
+    "hinglish": "Lessons khojein"
+  },
+  "Search skills or teachers": {
+    "hi": "हुनर या शिक्षक खोजें",
+    "hinglish": "Skill ya teacher khojein"
+  },
+  "Featured lesson": {
+    "hi": "खास पाठ",
+    "hinglish": "Khaas lesson"
+  },
+  "With": {
+    "hi": "शिक्षक",
+    "hinglish": "Teacher"
+  },
+  "3 min": {
+    "hi": "3 मिनट",
+    "hinglish": "3 min"
+  },
+  "Start lesson": {
+    "hi": "पाठ शुरू करें",
+    "hinglish": "Lesson shuru karein"
+  },
+  "Review lesson": {
+    "hi": "पाठ दोहराएँ",
+    "hinglish": "Lesson dohrayein"
+  },
+  "Continue lesson": {
+    "hi": "आगे पढ़ें",
+    "hinglish": "Aage padhein"
+  },
+  "Explore lessons": {
+    "hi": "पाठ खोजें",
+    "hinglish": "Lessons explore karein"
+  },
+  "All": {
+    "hi": "सभी",
+    "hinglish": "Sab"
+  },
+  "Cooking": {
+    "hi": "खाना बनाना",
+    "hinglish": "Cooking"
+  },
+  "Pottery": {
+    "hi": "कुम्हारी",
+    "hinglish": "Pottery"
+  },
+  "Gardening": {
+    "hi": "बागवानी",
+    "hinglish": "Gardening"
+  },
+  "Embroidery": {
+    "hi": "कढ़ाई",
+    "hinglish": "Kadhai"
+  },
+  "Other": {
+    "hi": "अन्य",
+    "hinglish": "Baaki"
+  },
+  "Original voice": {
+    "hi": "असली आवाज़",
+    "hinglish": "Asli awaaz"
+  },
+  "Completed": {
+    "hi": "पूरा हुआ",
+    "hinglish": "Poora hua"
+  },
+  "Lesson complete": {
+    "hi": "पाठ पूरा हुआ",
+    "hinglish": "Lesson poora hua"
+  },
+  "Step": {
+    "hi": "चरण",
+    "hinglish": "Step"
+  },
+  "Close": {
+    "hi": "बंद करें",
+    "hinglish": "Band karein"
+  },
+  "Hear": {
+    "hi": "सुनें",
+    "hinglish": "Sunein"
+  },
+  "Listen": {
+    "hi": "सुनें",
+    "hinglish": "Sunein"
+  },
+  "Next step": {
+    "hi": "अगला चरण",
+    "hinglish": "Agla step"
+  },
+  "Finish": {
+    "hi": "पूरा करें",
+    "hinglish": "Finish karein"
+  },
+  "Start again": {
+    "hi": "फिर शुरू करें",
+    "hinglish": "Phir shuru karein"
+  },
+  "You’ve completed all three steps.": {
+    "hi": "आपने तीनों चरण पूरे किए।",
+    "hinglish": "Aapne teeno steps poore kiye."
+  },
+  "No matches. Try another category or search.": {
+    "hi": "कुछ नहीं मिला। कुछ और खोजें।",
+    "hinglish": "Kuch nahi mila. Phir search karein."
+  },
+  "Bookmark a lesson to find it here.": {
+    "hi": "पाठ को यहाँ देखने के लिए सहेजें।",
+    "hinglish": "Lessons save karein aur yahan dekhein."
+  },
+  "Start a lesson to track your progress here.": {
+    "hi": "अपनी प्रगति देखने के लिए पाठ शुरू करें।",
+    "hinglish": "Progress dekhne ke liye lesson shuru karein."
+  },
+  "Voice studio": {
+    "hi": "आवाज़ की कार्यशाला",
+    "hinglish": "Voice studio"
+  },
+  "Review your lesson": {
+    "hi": "अपना पाठ जाँचें",
+    "hinglish": "Lesson check karein"
+  },
+  "Teach it in three steps": {
+    "hi": "तीन चरणों में सिखाएँ",
+    "hinglish": "Teen steps mein sikhayein"
+  },
+  "Hands-free interview": {
+    "hi": "बोलकर सिखाएँ",
+    "hinglish": "Bolkar sikhayein"
+  },
+  "Tell me about a skill. What do you do, and how do you know when it is right?": {
+    "hi": "अपना कोई हुनर बताइए। आप क्या करते हैं और कैसे जानते हैं कि सही हुआ है?",
+    "hinglish": "Apni koi skill batayein. Aap kya karte hain aur kaise pata chalta hai ki sahi hua hai?"
+  },
+  "Your first recording and subsequent answers are saved privately. Review before publishing.": {
+    "hi": "पहली रिकॉर्डिंग और जवाब निजी रहते हैं। प्रकाशित करने से पहले जाँचें।",
+    "hinglish": "Pehli recording aur jawaab private hain. Publish karne se pehle check karein."
+  },
+  "Your interview is complete. Review the lesson and choose what to publish.": {
+    "hi": "बातचीत पूरी हुई। पाठ जाँचें और चुनें कि क्या प्रकाशित करना है।",
+    "hinglish": "Interview complete hai. Lesson check karein aur chunein kya publish karna hai."
+  },
+  "Read transcript": {
+    "hi": "लिखित बातचीत पढ़ें",
+    "hinglish": "Transcript padhein"
+  },
+  "Send to Sarvam for a draft": {
+    "hi": "मसौदा बनाने के लिए सर्वम को भेजें",
+    "hinglish": "Draft ke liye Sarvam ko bhejein"
+  },
+  "This sends your voice to Sarvam and replaces the draft fields below.": {
+    "hi": "आपकी आवाज़ सर्वम को भेजी जाएगी और नीचे का मसौदा बदलेगा।",
+    "hinglish": "Recording Sarvam ko jayegi aur neeche ka draft badlega."
+  },
+  "Write the steps below. AI drafting is disabled until a Sarvam key is configured.": {
+    "hi": "नीचे चरण लिखें। एआई के लिए सर्वम कुंजी चाहिए।",
+    "hinglish": "Neeche steps likhein. AI ke liye Sarvam key chahiye."
+  },
+  "Teaching as": {
+    "hi": "शिक्षक",
+    "hinglish": "Teacher"
+  },
+  "Lesson title": {
+    "hi": "पाठ का नाम",
+    "hinglish": "Lesson ka naam"
+  },
+  "Category": {
+    "hi": "श्रेणी",
+    "hinglish": "Category"
+  },
+  "Publishing shares your name, recording and steps with everyone using this library. Manual edits are saved only on publication.": {
+    "hi": "प्रकाशित करने पर सभी को आपका नाम, रिकॉर्डिंग और चरण दिखेंगे। बदलाव तभी सहेजे जाएँगे।",
+    "hinglish": "Publish karne par sabko aapka naam, recording aur steps dikhenge. Edits tabhi save honge."
+  },
+  "Approve and publish": {
+    "hi": "मंज़ूर करें और प्रकाशित करें",
+    "hinglish": "Approve aur publish karein"
+  },
+  "Delete private recording": {
+    "hi": "निजी रिकॉर्डिंग हटाएँ",
+    "hinglish": "Private recording hatayein"
+  },
+  "Delete this private recording and its draft?": {
+    "hi": "निजी रिकॉर्डिंग और मसौदा हटाएँ?",
+    "hinglish": "Private recording aur draft hatayein?"
+  },
+  "This interview answer is unsaved. Publish without it?": {
+    "hi": "यह जवाब सहेजा नहीं गया। इसके बिना प्रकाशित करें?",
+    "hinglish": "Jawab save nahi hua. Iske bina publish karein?"
+  },
+  "Download recording": {
+    "hi": "रिकॉर्डिंग डाउनलोड करें",
+    "hinglish": "Recording download karein"
+  },
+  "Save to the local server to write a lesson. Only your elder account can reopen an unpublished recording.": {
+    "hi": "पाठ लिखने के लिए स्थानीय सर्वर पर सहेजें। निजी रिकॉर्डिंग सिर्फ़ आप खोल सकते हैं।",
+    "hinglish": "Lesson likhne ke liye local server par save karein. Private recording sirf aap khol sakte hain."
+  },
+  "Save privately": {
+    "hi": "निजी रूप से सहेजें",
+    "hinglish": "Private save karein"
+  },
+  "Discard": {
+    "hi": "हटाएँ",
+    "hinglish": "Hatayein"
+  },
+  "Explain one skill in 28 seconds. What do you know by feel that a beginner might miss?": {
+    "hi": "28 सेकंड में अपना हुनर बताएँ। आपको क्या महसूस होता है जो नया सीखने वाला शायद चूक जाए?",
+    "hinglish": "28 seconds mein skill batayein. Aap kya mehsoos karte hain jo beginner miss kar sakta hai?"
+  },
+  "Stop recording": {
+    "hi": "रिकॉर्डिंग रोकें",
+    "hinglish": "Recording rokein"
+  },
+  "Waiting for microphone…": {
+    "hi": "माइक का इंतज़ार…",
+    "hinglish": "Mic ka intezaar…"
+  },
+  "Start recording": {
+    "hi": "रिकॉर्डिंग शुरू करें",
+    "hinglish": "Recording shuru karein"
+  },
+  "Private recordings": {
+    "hi": "निजी रिकॉर्डिंग",
+    "hinglish": "Private recordings"
+  },
+  "Working…": {
+    "hi": "काम चल रहा है…",
+    "hinglish": "Kaam chal raha hai…"
+  },
+  "Voice interview": {
+    "hi": "बोलकर बातचीत",
+    "hinglish": "Voice interview"
+  },
+  "Your interview answer": {
+    "hi": "आपका जवाब",
+    "hinglish": "Aapka jawab"
+  },
+  "Speak or type what you noticed…": {
+    "hi": "जो महसूस किया, बोलें या लिखें…",
+    "hinglish": "Jo notice kiya, bolein ya type karein…"
+  },
+  "Record answer with Sarvam": {
+    "hi": "सर्वम से जवाब रिकॉर्ड करें",
+    "hinglish": "Sarvam se jawab record karein"
+  },
+  "Saving…": {
+    "hi": "सहेज रहे हैं…",
+    "hinglish": "Save ho raha hai…"
+  },
+  "Save last answer": {
+    "hi": "आखिरी जवाब सहेजें",
+    "hinglish": "Last jawab save karein"
+  },
+  "Save and continue": {
+    "hi": "सहेजकर आगे बढ़ें",
+    "hinglish": "Save karke aage badhein"
+  },
+  "Save and finish": {
+    "hi": "सहेजकर पूरा करें",
+    "hinglish": "Save karke finish karein"
+  },
+  "Continue sends the interview to Sarvam for the next question. Finish saves this answer without asking another.": {
+    "hi": "आगे बढ़ने पर सर्वम अगला सवाल पूछेगा। पूरा करने पर सिर्फ़ जवाब सहेजा जाएगा।",
+    "hinglish": "Continue par Sarvam agla sawaal poochhega. Finish par sirf jawab save hoga."
+  },
+  "Interview complete. Review the lesson below.": {
+    "hi": "बातचीत पूरी हुई। नीचे पाठ जाँचें।",
+    "hinglish": "Interview complete. Neeche lesson check karein."
+  },
+  "Stop audio": {
+    "hi": "आवाज़ रोकें",
+    "hinglish": "Audio rokein"
+  },
+  "Preparing audio…": {
+    "hi": "आवाज़ तैयार हो रही है…",
+    "hinglish": "Audio ban raha hai…"
+  },
+  "Listen with Sarvam": {
+    "hi": "सर्वम की आवाज़ में सुनें",
+    "hinglish": "Sarvam se sunein"
+  },
+  "Lesson companion": {
+    "hi": "सीखने का साथी",
+    "hinglish": "Learning saathi"
+  },
+  "Ask Sarvam to find the teacher’s words in this lesson. Questions stay out of the inbox until you send them to the teacher.": {
+    "hi": "सर्वम से पाठ में जवाब खोजें। शिक्षक को सवाल तभी मिलेगा जब आप भेजेंगे।",
+    "hinglish": "Sarvam se lesson mein jawab dhoondhein. Teacher ko sawaal tabhi milega jab aap bhejenge."
+  },
+  "Hands-free conversation": {
+    "hi": "बोलकर पूछें",
+    "hinglish": "Bolkar poochhein"
+  },
+  "Ask follow-up questions out loud.": {
+    "hi": "आगे के सवाल बोलकर पूछें।",
+    "hinglish": "Follow-up sawaal bolkar poochhein."
+  },
+  "I couldn’t find an answer in this lesson.": {
+    "hi": "इस पाठ में जवाब नहीं मिला।",
+    "hinglish": "Is lesson mein jawab nahi mila."
+  },
+  "I could not find an answer in this lesson. You can ask another question.": {
+    "hi": "इस पाठ में जवाब नहीं मिला। आप दूसरा सवाल पूछ सकते हैं।",
+    "hinglish": "Is lesson mein jawab nahi mila. Aap doosra sawaal poochh sakte hain."
+  },
+  "This example has no teacher inbox.": {
+    "hi": "इस उदाहरण में शिक्षक को सवाल नहीं भेज सकते।",
+    "hinglish": "Is example mein teacher ko sawaal nahi bhej sakte."
+  },
+  "What would you like to know?": {
+    "hi": "आप क्या जानना चाहते हैं?",
+    "hinglish": "Aap kya jaanna chahte hain?"
+  },
+  "Record question with Sarvam": {
+    "hi": "सर्वम से सवाल रिकॉर्ड करें",
+    "hinglish": "Sarvam se sawaal record karein"
+  },
+  "Ask companion": {
+    "hi": "साथी से पूछें",
+    "hinglish": "Saathi se poochhein"
+  },
+  "Answered teacher questions appear on the lesson without your name.": {
+    "hi": "जवाब मिलने पर सवाल पाठ में बिना आपके नाम के दिखेगा।",
+    "hinglish": "Jawab milne par sawaal lesson mein bina naam ke dikhega."
+  },
+  "Send to": {
+    "hi": "भेजें",
+    "hinglish": "Bhejein"
+  },
+  "Sent to": {
+    "hi": "भेज दिया",
+    "hinglish": "Bhej diya"
+  },
+  "Hands-free": {
+    "hi": "बोलकर बातचीत",
+    "hinglish": "Hands-free"
+  },
+  "Connecting": {
+    "hi": "जुड़ रहे हैं",
+    "hinglish": "Connect ho raha hai"
+  },
+  "Preparing voice": {
+    "hi": "आवाज़ तैयार हो रही है",
+    "hinglish": "Audio ban raha hai"
+  },
+  "Speaking": {
+    "hi": "बोल रहे हैं",
+    "hinglish": "Bol rahe hain"
+  },
+  "Listening": {
+    "hi": "सुन रहे हैं",
+    "hinglish": "Sun rahe hain"
+  },
+  "Hearing you": {
+    "hi": "आप बोल रहे हैं",
+    "hinglish": "Aap bol rahe hain"
+  },
+  "Thinking": {
+    "hi": "सोच रहे हैं",
+    "hinglish": "Soch rahe hain"
+  },
+  "Transcribing": {
+    "hi": "लिख रहे हैं",
+    "hinglish": "Likh rahe hain"
+  },
+  "Paused": {
+    "hi": "रुका हुआ है",
+    "hinglish": "Ruka hua hai"
+  },
+  "Finished": {
+    "hi": "पूरा हुआ",
+    "hinglish": "Poora hua"
+  },
+  "You": {
+    "hi": "आप",
+    "hinglish": "Aap"
+  },
+  "Pause": {
+    "hi": "रोकें",
+    "hinglish": "Pause"
+  },
+  "Resume": {
+    "hi": "जारी रखें",
+    "hinglish": "Resume"
+  },
+  "Done": {
+    "hi": "हो गया",
+    "hinglish": "Ho gaya"
+  },
+  "Stop": {
+    "hi": "बंद करें",
+    "hinglish": "Band karein"
+  },
+  "The mic stays on while the AI speaks. Speak to interrupt, then pause to send your turn to Sarvam.": {
+    "hi": "एआई बोलते समय भी माइक चालू रहता है। बीच में बोलें और सर्वम को भेजने के लिए थोड़ा रुकें।",
+    "hinglish": "AI ke bolte waqt bhi mic on hai. Beech mein bolein, phir Sarvam ko bhejne ke liye thoda rukein."
+  },
+  "Speak anytime to interrupt. Say “repeat”, “pause” or “stop”. Up to 25 seconds per turn.": {
+    "hi": "बीच में बोल सकते हैं। “दोहराओ”, “रुको” या “बंद करो” कहें। एक बार में 25 सेकंड तक बोलें।",
+    "hinglish": "Kabhi bhi beech mein bolein. “Dobara bolo”, “ruko” ya “band karo” kahein. Har turn 25 seconds tak."
+  },
+  "No speech detected. Resume when you’re ready.": {
+    "hi": "आवाज़ नहीं मिली। तैयार हों तो जारी रखें।",
+    "hinglish": "Awaaz nahi mili. Ready hon toh resume karein."
+  },
+  "Allow microphone access before resuming.": {
+    "hi": "जारी रखने के लिए माइक की अनुमति दें।",
+    "hinglish": "Resume ke liye mic access dein."
+  },
+  "Speak with Sarvam": {
+    "hi": "सर्वम से बोलें",
+    "hinglish": "Sarvam se bolein"
+  },
+  "Stop and transcribe": {
+    "hi": "रोकें और लिखें",
+    "hinglish": "Rokein aur likhein"
+  },
+  "What to notice": {
+    "hi": "किन बातों पर ध्यान दें",
+    "hinglish": "Kya notice karein"
+  },
+  "smell": {
+    "hi": "खुशबू",
+    "hinglish": "Khushboo"
+  },
+  "sight": {
+    "hi": "दिखावट",
+    "hinglish": "Dikhawat"
+  },
+  "touch": {
+    "hi": "स्पर्श",
+    "hinglish": "Touch"
+  },
+  "sound": {
+    "hi": "आवाज़",
+    "hinglish": "Awaaz"
+  },
+  "Add a sign below to light up a sense.": {
+    "hi": "नीचे कोई निशानी जोड़ें।",
+    "hinglish": "Neeche koi sign jodein."
+  },
+  "How did you know it was ready?": {
+    "hi": "आपको कैसे पता चला कि ये तैयार है?",
+    "hinglish": "Kaise pata chala ki ye ready hai?"
+  },
+  "Answers to publish": {
+    "hi": "प्रकाशित करने के लिए जवाब",
+    "hinglish": "Publish karne ke liye jawaab"
+  },
+  "Tick the answers to include. Check the sensory cues separately.": {
+    "hi": "जिन जवाबों को जोड़ना है उन्हें चुनें। निशानियाँ अलग से जाँचें।",
+    "hinglish": "Jawaab chunein. Sensory signs alag se check karein."
+  },
+  "Interview question": {
+    "hi": "बातचीत का सवाल",
+    "hinglish": "Interview ka sawaal"
+  },
+  "Your answer": {
+    "hi": "आपका जवाब",
+    "hinglish": "Aapka jawab"
+  },
+  "Review sensory cues": {
+    "hi": "निशानियाँ जाँचें",
+    "hinglish": "Sensory signs check karein"
+  },
+  "Include a practice decision": {
+    "hi": "अभ्यास का सवाल जोड़ें",
+    "hinglish": "Practice question jodein"
+  },
+  "What decision will the learner face?": {
+    "hi": "सीखने वाले को क्या तय करना होगा?",
+    "hinglish": "Learner kya decide karega?"
+  },
+  "Correct action": {
+    "hi": "सही कदम",
+    "hinglish": "Sahi action"
+  },
+  "Common mistake": {
+    "hi": "आम गलती",
+    "hinglish": "Common galti"
+  },
+  "Why is that the right action?": {
+    "hi": "यह कदम सही क्यों है?",
+    "hinglish": "Ye step sahi kyun hai?"
+  },
+  "That’s right": {
+    "hi": "बिल्कुल सही",
+    "hinglish": "Bilkul sahi"
+  },
+  "Almost there": {
+    "hi": "लगभग सही",
+    "hinglish": "Lagbhag sahi"
+  },
+  "Try again": {
+    "hi": "फिर कोशिश करें",
+    "hinglish": "Phir try karein"
+  },
+  "Tell me more": {
+    "hi": "और बताइए",
+    "hinglish": "Aur batayein"
+  },
+  "Matches": {
+    "hi": "सही",
+    "hinglish": "Sahi"
+  },
+  "Missing": {
+    "hi": "अधूरा",
+    "hinglish": "Adhoora"
+  },
+  "Conflicts": {
+    "hi": "गलत",
+    "hinglish": "Galat"
+  },
+  "Unverified": {
+    "hi": "पुष्टि नहीं हुई",
+    "hinglish": "Verify nahi hua"
+  },
+  "Hands-free practice": {
+    "hi": "बोलकर अभ्यास करें",
+    "hinglish": "Bolkar practice karein"
+  },
+  "Explain your decision in your own words.": {
+    "hi": "अपना फ़ैसला अपने शब्दों में समझाएँ।",
+    "hinglish": "Apna decision apne shabdon mein samjhayein."
+  },
+  "You said": {
+    "hi": "आपने कहा",
+    "hinglish": "Aapne kaha"
+  },
+  "Action": {
+    "hi": "कदम",
+    "hinglish": "Action"
+  },
+  "Reason": {
+    "hi": "कारण",
+    "hinglish": "Wajah"
+  },
+  "Teacher’s explanation": {
+    "hi": "शिक्षक की सीख",
+    "hinglish": "Teacher ki explanation"
+  },
+  "Start over": {
+    "hi": "फिर शुरू करें",
+    "hinglish": "Phir shuru karein"
+  },
+  "Your practice answer": {
+    "hi": "अभ्यास का जवाब",
+    "hinglish": "Practice ka jawab"
+  },
+  "Add the missing detail…": {
+    "hi": "छूटी हुई बात बताएँ…",
+    "hinglish": "Missing detail batayein…"
+  },
+  "What would you do and why?": {
+    "hi": "आप क्या करेंगे और क्यों?",
+    "hinglish": "Aap kya karenge aur kyun?"
+  },
+  "Dictate answer": {
+    "hi": "बोलकर जवाब दें",
+    "hinglish": "Jawab bolein"
+  },
+  "Checking…": {
+    "hi": "जाँच रहे हैं…",
+    "hinglish": "Check ho raha hai…"
+  },
+  "Check my answer": {
+    "hi": "मेरा जवाब जाँचें",
+    "hinglish": "Jawab check karein"
+  },
+  "Or choose an action": {
+    "hi": "या कोई कदम चुनें",
+    "hinglish": "Ya ek action chunein"
+  },
+  "Practise the decision": {
+    "hi": "फ़ैसला लेने का अभ्यास",
+    "hinglish": "Decision ki practice"
+  },
+  "Say one or two with Sarvam": {
+    "hi": "सर्वम से एक या दो कहें",
+    "hinglish": "Sarvam se ek ya do bolein"
+  },
+  "Replay simulated voice": {
+    "hi": "कृत्रिम आवाज़ फिर सुनें",
+    "hinglish": "AI voice phir sunein"
+  },
+  "Original lesson recording": {
+    "hi": "पाठ की असली रिकॉर्डिंग",
+    "hinglish": "Original recording"
+  },
+  "Ask": {
+    "hi": "पूछें",
+    "hinglish": "Poochhein"
+  },
+  "Waiting for the elder’s reply": {
+    "hi": "शिक्षक के जवाब का इंतज़ार है",
+    "hinglish": "Teacher ke jawab ka intezaar hai"
+  },
+  "Learner questions": {
+    "hi": "सीखने वालों के सवाल",
+    "hinglish": "Learners ke sawaal"
+  },
+  "Refresh inbox": {
+    "hi": "नए सवाल देखें",
+    "hinglish": "Inbox refresh karein"
+  },
+  "No unanswered questions yet.": {
+    "hi": "अभी कोई सवाल बाकी नहीं है।",
+    "hinglish": "Abhi koi pending sawaal nahi hai."
+  },
+  "Add answer to lesson": {
+    "hi": "पाठ में जवाब जोड़ें",
+    "hinglish": "Lesson mein jawab jodein"
+  },
+  "Try again. What would you do and why?": {
+    "hi": "फिर कोशिश करें। आप क्या करेंगे और क्यों?",
+    "hinglish": "Phir try karein. Aap kya karenge aur kyun?"
+  },
+  "That action goes against the lesson.": {
+    "hi": "यह कदम पाठ की सीख से मेल नहीं खाता।",
+    "hinglish": "Ye action lesson se match nahi karta."
+  },
+  "Check the reason for your decision.": {
+    "hi": "अपने फ़ैसले की वजह फिर से सोचें।",
+    "hinglish": "Apne decision ki wajah phir sochein."
+  },
+  "You got the decision and the reason right.": {
+    "hi": "आपका फ़ैसला और वजह दोनों सही हैं।",
+    "hinglish": "Decision aur reason dono sahi hain."
+  },
+  "That action fits. What sign tells you why?": {
+    "hi": "कदम सही है। कौन सी निशानी देखकर आपने यह तय किया?",
+    "hinglish": "Action sahi hai. Kaunsa sign dekhkar aapne ye decide kiya?"
+  },
+  "You noticed the sign. What would you do next?": {
+    "hi": "आपने निशानी पहचान ली। अब क्या करेंगे?",
+    "hinglish": "Aapne sign pehchaan liya. Ab kya karenge?"
+  },
+  "I couldn't verify that from this lesson. What would you do and why?": {
+    "hi": "इस पाठ से इसकी पुष्टि नहीं हुई। आप क्या करेंगे और क्यों?",
+    "hinglish": "Lesson se ye verify nahi hua. Aap kya karenge aur kyun?"
+  },
+  "Original": {
+    "hi": "मूल पाठ",
+    "hinglish": "Original"
+  },
+  "Translate lesson": {
+    "hi": "पाठ का अनुवाद करें",
+    "hinglish": "Lesson translate karein"
+  },
+  "Translated by Sarvam": {
+    "hi": "सर्वम का अनुवाद",
+    "hinglish": "Sarvam translation"
+  },
+  "Translating…": {
+    "hi": "अनुवाद हो रहा है…",
+    "hinglish": "Translate ho raha hai…"
+  },
+  "Enter a valid email address.": {
+    "hi": "सही ईमेल पता लिखें।",
+    "hinglish": "Valid email likhein."
+  },
+  "Use 12 to 128 characters for your password.": {
+    "hi": "पासवर्ड में 12 से 128 अक्षर रखें।",
+    "hinglish": "Password 12 se 128 characters ka rakhein."
+  },
+  "Incorrect email or password.": {
+    "hi": "ईमेल या पासवर्ड गलत है।",
+    "hinglish": "Email ya password galat hai."
+  },
+  "Unable to create this account. Try logging in instead.": {
+    "hi": "खाता नहीं बना। लॉग इन करके देखें।",
+    "hinglish": "Account nahi bana. Log in karke dekhein."
+  },
+  "No speech detected. Try recording again.": {
+    "hi": "आवाज़ नहीं मिली। फिर से रिकॉर्ड करें।",
+    "hinglish": "Awaaz nahi mili. Phir record karein."
+  },
+  "Session expired. Please log in again.": {
+    "hi": "फिर से लॉग इन करें।",
+    "hinglish": "Phir log in karein."
+  },
+  "Check microphone access and try again.": {
+    "hi": "माइक की अनुमति जाँचें।",
+    "hinglish": "Mic access check karein."
+  },
+  "Microphone unavailable. Check browser permissions and try again.": {
+    "hi": "माइक की अनुमति जाँचें और फिर कोशिश करें।",
+    "hinglish": "Mic ki permission check karein aur phir try karein."
+  }
+}

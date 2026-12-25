@@ -1,0 +1,78 @@
+.admin{--line:#e6e1d6;--muted:#586e67;padding-bottom:64px}
+.adminBar,.admin .spread{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.adminBar{min-height:76px}
+.adminBar nav{height:76px;gap:22px}
+.adminBar nav [aria-current]{color:#b04926;border-bottom-color:currentColor}
+.admin .heading{margin:36px 0 24px}
+.admin h1{font-size:46px;margin:6px 0 0}
+.admin h2{font-size:26px;margin:0}
+.admin .heading button,.admin select,.admin .browse label{font:inherit;font-size:14px;border-radius:24px;background:#fffdf8;padding:10px 16px;border:1px solid #d6dbce;color:inherit;cursor:pointer;width:auto;margin:0}
+.admin .panel{border:1px solid var(--line);background:#fffdf8;border-radius:22px;padding:25px;min-width:0}
+.admin .stats,.adminSplit{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:20px}
+.admin .stats b{font-size:38px;display:block;margin:12px 0 3px}
+.admin .stats svg{color:#bf552c}
+.admin .stats span,.admin td span,.admin .sub,.admin .legend,.admin .axis{color:var(--muted);font-size:14px}
+.adminSplit{grid-template-columns:2.1fr 1fr}
+.admin .quick{background:radial-gradient(circle at 100% 10%,#23604d,transparent 55%),#123f36;color:#fffaf1;border:0;display:flex;flex-direction:column}
+.admin .quick small,.admin .quick b{color:#ffd28c}
+.admin .quick h2{margin:10px 0 20px;font-size:30px}
+.admin .quick button{border-top:1px solid #ffffff36;flex:1;gap:14px;padding:20px 0;text-align:left}
+.admin .quick b{font-size:32px;min-width:32px}
+.admin .quick svg{margin-left:auto}
+.admin .metric,.admin .legend,.admin .legend span,.admin .entry span,.admin .browse label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.admin .metric{margin:20px 0 14px;gap:3px}
+.admin .metric button{padding:7px 11px;font-size:14px;border-radius:16px}
+.admin .metric [aria-pressed=true]{background:#e1efe6;color:#124836}
+.admin .legend{gap:12px}
+.admin .legend i{width:10px;height:10px;border-radius:3px}
+.admin .plot{height:145px;display:flex;background:repeating-linear-gradient(to top,#ece9e1 0 1px,transparent 1px 25%);align-items:flex-end;position:relative;margin:12px 0 6px}
+.admin .plot span{position:absolute;top:40%;text-align:center;width:100%;font-size:14px;color:var(--muted);background:#fffdf8;padding:6px}
+.admin .column{flex:1;display:flex;flex-direction:column-reverse;align-items:center;height:100%;font-size:13px;position:relative}
+.admin .column i{width:70%;max-width:36px;border-radius:3px}
+.admin .column:is(:hover,:focus)::after{content:attr(data-label);background:#143f36;color:white;border-radius:10px;padding:10px;position:absolute;bottom:95%;width:148px;left:50%;transform:translateX(var(--point));z-index:2}
+.admin .axis{display:flex;justify-content:space-around;font-size:12px}
+.admin .sub{margin:15px 0 0}
+.admin .tableScroll{overflow:auto}
+.admin table{width:100%;border-collapse:collapse;text-align:right;font-size:15px}
+.admin th,.admin td{padding:16px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.admin th{font-size:13px;color:var(--muted)}
+.admin tr:last-child td{border-bottom:0}
+.admin :is(th,td):first-child{text-align:left;padding-left:0;white-space:normal;min-width:176px;overflow-wrap:anywhere}
+.admin td button{padding:0;font-weight:700;text-align:left;margin:0 0 3px}
+.admin td svg{flex-shrink:0;color:#b04926}
+.admin .browse label{flex-wrap:nowrap;max-width:100%;cursor:text}
+.admin .browse input{margin:0;padding:0;background:none;border:none;border-radius:0;min-width:0}
+.admin .browse .sub{margin:18px 0}
+.admin .entry{padding:20px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.admin .entry>div{flex:1 1 240px;font-weight:700}
+.admin .entry small{margin-bottom:8px;letter-spacing:1px}
+.admin .entry p,.adminReview p,.lessonRating p{font-size:16px;font-weight:500;margin:8px 0}
+.adminReview .citation{border-left:3px solid #d9a873;padding:4px 14px;margin:14px 0;background:#faf4e8}
+.adminReview audio{width:100%}
+.lessonRating{margin:20px 0;padding:16px 0;border-block:1px solid #ddd7ca}
+.lessonRating summary{cursor:pointer;font-weight:700}
+.lessonRating button svg{width:26px;height:26px}
+.lessonRating .actions{gap:4px}
+@media(max-width:960px){
+ .admin .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .adminSplit{grid-template-columns:100%}
+ .adminBar{padding-top:14px}
+ .adminBar nav{width:100%;order:4;justify-content:start;overflow-x:auto;height:48px}
+}
+@media(max-width:600px){
+ .admin .heading{margin:24px 0 17px}
+ .admin h1{font-size:34px}
+ .admin .panel{padding:16px}
+ .admin .stats,.adminSplit{gap:9px;margin-bottom:10px}
+ .admin .stats .panel{padding:14px;font-size:14px}
+ .admin .stats svg{display:none}
+ .admin .stats span{font-size:12px}
+ .admin .stats b{font-size:30px}
+ .admin .metric button{padding:6px;font-size:13px}
+ .admin .axis{font-size:10px}
+ .admin h2{font-size:23px}
+ .admin .heading button,.admin select{padding:9px 12px}
+ .adminBar nav{gap:4px;justify-content:space-between;flex-wrap:wrap;height:auto}
+ .adminBar nav button{font-size:clamp(12px,3.25vw,14px);padding:12px 0}
+ .admin .browse label{flex:1 1 160px}
+}
