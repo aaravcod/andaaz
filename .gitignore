@@ -3,3 +3,9 @@ venv/
 node_modules/
 __pycache__/
 app.db
+.venv/
+backend/*.db*
+.env.local
+backend/.vapid.pem
+*.pgdump
+/.staging/

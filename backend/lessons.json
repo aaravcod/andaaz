@@ -1,0 +1,46 @@
+[
+  {
+    "category": "Cooking",
+    "title": "The art of bhunao",
+    "teacher": "Kamla Devi",
+    "description": "Watch for the moment the oil separates and the spices tell you they’re ready.",
+    "steps": [
+      "Soften chopped onions in oil over medium heat. When the edges turn golden, stir in tomatoes and ground spices.",
+      "Scrape the bottom often. As water evaporates, the bubbling turns into a quieter sizzle. If it sticks, add a spoonful of water.",
+      "Look for a glossy rim of oil and a round, toasted aroma. That’s your cue to add the next ingredient."
+    ]
+  },
+  {
+    "category": "Pottery",
+    "title": "Centering clay on the wheel",
+    "teacher": "Mohan Lal",
+    "description": "Learn to feel when the clay is balanced.",
+    "steps": [
+      "Press a ball of wedged clay firmly onto the middle of the wheel. Wet your palms.",
+      "Brace your elbows against your thighs. As the wheel spins, press inward with one palm and down with the other.",
+      "Relax the pressure slowly. If your palms stay still instead of rocking, the clay is centered."
+    ]
+  },
+  {
+    "category": "Gardening",
+    "title": "Growing tulsi at home",
+    "teacher": "Meera Shah",
+    "description": "Give a young tulsi plant a good start.",
+    "steps": [
+      "Choose a pot with drainage holes. Fill it loosely with potting mix and make a hole the size of the root ball.",
+      "Set the seedling at its original depth. Firm gently and water until drops emerge underneath.",
+      "Give it morning sun. Check the top inch of soil with your finger and water when it feels dry."
+    ]
+  },
+  {
+    "category": "Embroidery",
+    "title": "Your first chain stitch",
+    "teacher": "Asha Bano",
+    "description": "Build a flower petal one loop at a time.",
+    "steps": [
+      "Stretch cotton in a hoop until smooth. Bring a threaded needle up at the base of your petal.",
+      "Insert the needle beside that point. Bring it up at the tip of the petal with the thread looped under the needle.",
+      "Pull until the loop lies flat. Make a tiny stitch over the tip to anchor it without pinching the fabric."
+    ]
+  }
+]
