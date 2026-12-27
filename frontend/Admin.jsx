@@ -1,3 +1,4 @@
+import {ReadAloud,LessonNarration} from './Narration'
 import React,{useEffect,useRef,useState} from 'react'
 import {Flower,RefreshCw,LogOut,BookOpen,Users,MessageCircle,CheckCircle2,ArrowUpRight,Star,X,LockKeyhole,Flag,Search} from 'lucide-react'
 import {api,audioPath} from './api'
@@ -100,10 +101,11 @@ function Review({path,close}){
       {item.teacher&&<p>{item.teacher}</p>}
       {item.recording_id&&<><h3>Recording #{item.recording_id}</h3><audio controls preload="none" src={audioPath(item.recording_id)}/></>}
       {item.transcript&&<><h3>Source transcript</h3><p>{item.transcript}</p></>}
+      <LessonNarration item={item}/>
       <Knowledge item={item}/>
       {item.sources?<><h3>Companion sources</h3>
         {item.sources.map(s=><div className="citation" key={s.id}>
-          <small>#{s.id} · {s.label}</small>{s.context&&<p>{s.context}</p>}<p>{s.text}</p>
+          <small>#{s.id} · {s.label}</small>{s.context&&<p>{s.context}</p>}<p>{s.text}</p><ReadAloud lessonId={item.id} text={s.text}/>
         </div>)}</>:<>
           <h3>Extracted steps</h3><ol>{item.steps.map((step,i)=><li key={i}>{step||'Awaiting input'}</li>)}</ol>
           {Object.entries(item.cues||{}).map(([sense,text])=><p key={sense}>{sense} · {text}</p>)}

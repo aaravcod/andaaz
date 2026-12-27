@@ -1,4 +1,6 @@
+import {ReadAloud} from './Narration'
 import React from 'react'
+import {OriginalClip} from './VoiceClips'
 import {tr,t} from './language'
 
 const groups={
@@ -21,7 +23,7 @@ export function Evidence({source,id}){
   </details>
 }
 
-export function Knowledge({item,review=false,id=item.recording_id}){
+export function Knowledge({item,review=false,id=item.recording_id,saveTip}){
   const keys=Object.keys(item.knowledge||{})
   if(!item.difficulty&&!keys.length&&!item.trace)return null
   return <section className="knowledge">
@@ -39,6 +41,9 @@ export function Knowledge({item,review=false,id=item.recording_id}){
       {item.knowledge[k].map((text,i)=><div key={i}>
         {review?<label className="check"><input type="checkbox" name="selected" value={k+'.'+i}/>{text}</label>:<p>{text}</p>}
         <Evidence source={item.trace?.['knowledge.'+k+'.'+i]} id={id}/>
+        <ReadAloud lessonId={item.id} text={text} label={t('Listen')}/>
+        <OriginalClip item={item} field={'knowledge.'+k+'.'+i}/>
+        {saveTip?.(item.id,'knowledge.'+k+'.'+i)}
       </div>)}
     </div>)}
     {Object.keys(item.trace||{}).some(k=>!k.startsWith('knowledge.'))&&
@@ -48,7 +53,7 @@ export function Knowledge({item,review=false,id=item.recording_id}){
           const label=group==='steps'?t('Step')+' '+(+index+1):group==='cues'?t(index):
             group==='interview'?t('Voice interview')+' '+(+index+1):group==='practice'?
             (index==='correct'?t('Correct action'):t('Why is that the right action?')):t('Your answer')
-          return <div key={k}><h4>{label}</h4><Evidence source={ref} id={id}/></div>
+          return <div key={k}><h4>{label}</h4><Evidence source={ref} id={id}/><OriginalClip item={item} field={k}/></div>
         })}
       </details>}
     {review&&item.interview?.length>0&&<label className="check">

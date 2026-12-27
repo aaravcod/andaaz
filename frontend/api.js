@@ -1,6 +1,11 @@
 import {languageHeaders} from './language'
-export async function api(path, method = 'GET', data, signal) {
+export async function api(path, method = 'GET', data, signal, interview) {
   const headers = {...languageHeaders,'X-Andaaza': '1'}
+  if(interview){
+    headers['X-Interview-Session']=interview.id
+    headers['X-Interview-Index']=interview.index
+    if(interview.handsFree)headers['X-Hands-Free']='1'
+  }
   let body = data
   if (data && !(data instanceof Blob)) {
     headers['Content-Type'] = 'application/json'

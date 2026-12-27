@@ -1,56 +1,19 @@
 import {t,tr,locale,languageHeaders,stepLabel,Language} from './language'
 import {HandsFree} from './HandsFree'
 import {Evidence} from './Knowledge'
+import {OriginalClip} from './VoiceClips'
+import {VoiceReply} from './Notifications'
 import React,{useState,useEffect,useRef} from 'react'
-import {Volume2, Square, ArrowRight, MessageCircle} from 'lucide-react'
+import {ArrowRight, MessageCircle} from 'lucide-react'
 import {api} from './api'
 
-let activeAudio
-export function stopSpeech(){
-  activeAudio?.pause()
-  document.querySelectorAll('dialog audio[controls]').forEach(a=>a.pause())
-  window.speechSynthesis?.cancel()
-}
-
-export function ReadAloud({text}){
-  const ref=useRef(null),[busy,wait]=useState(false),[playing,play]=useState(false)
-  const [error,report]=useState('')
-  useEffect(()=>{
-    const player=ref.current
-    return ()=>{player.pause();if(player.src) URL.revokeObjectURL(player.src)}
-  },[])
-  async function speak(){
-    const player=ref.current
-    if(playing){player.pause();return}
-    wait(true);report('')
-    try{
-      if(!player.src){
-        const response=await fetch('/api/speech',{method:'POST',
-          headers:{'Content-Type':'application/json',...languageHeaders,'X-Andaaza':'1'},body:JSON.stringify({text})})
-        if(!response.ok)throw Error('Sarvam audio unavailable. Try again.')
-        const blob=await response.blob()
-        if(!player.isConnected)return
-        player.src=URL.createObjectURL(blob)
-      }
-      stopSpeech()
-      activeAudio=player
-      player.currentTime=0
-      await player.play()
-    }catch{report('Sarvam audio unavailable. Try again.')}
-    finally{wait(false)}
-  }
-  return <>
-    <button type="button" className="read" onClick={speak} disabled={busy}>
-      {playing?<Square/>:<Volume2/>}{playing?t("Stop audio"):busy?t("Preparing audio…"):t("Listen with Sarvam")}
-    </button>
-    <audio hidden style={{display:'none'}} ref={ref} onPlay={()=>play(true)} onPause={()=>play(false)}/>
-    {error&&<p role="alert">{t(error)}</p>}
-  </>
-}
+import {ReadAloud,stopSpeech} from './Narration'
 
 export function Interview({session,update,Dictate,onBusy}){
   const draft=session.draft, turns=draft.interview||[]
-  const [reply,setReply]=useState(''),[busy,wait]=useState(false),[error,report]=useState('')
+  const pending=session.takes?.find(t=>t.pending)
+  const [take,remember]=useState(pending?.pending)
+  const [reply,setReply]=useState(pending?.text||''),[busy,wait]=useState(false),[error,report]=useState('')
   const [listening,listen]=useState(false)
   useEffect(()=>{onBusy(listening||busy)},[listening,busy,onBusy])
   async function submit(finish){
@@ -58,9 +21,10 @@ export function Interview({session,update,Dictate,onBusy}){
     wait(true);report('')
     try{
       const data=await api('/elder/sessions/'+session.id+'/interview','POST',{
-        index:turns.length, answer:reply.trim(),finish
+        index:turns.length, answer:reply.trim(),finish,take
       })
       update(data)
+      remember(null)
       setReply('')
     }catch(e){report(e.message)}
     finally{wait(false)}
@@ -69,6 +33,8 @@ export function Interview({session,update,Dictate,onBusy}){
     <small>{t("Voice interview")} · {turns.length}/5</small>
     {turns.map((t,i)=><details key={i} className="turn">
       <summary>{t.question}</summary><p>{t.answer}</p>
+      <ReadAloud text={[t.question,t.answer]} label={tr("Read this exchange","बातचीत सुनें","Baatcheet sunein")}/>
+      {session.takes?.some(x=>x.turn===i+1)&&<audio controls preload="none" src={'/api/elder/sessions/'+session.id+'/takes/'+(i+1)}/>}
     </details>)}
     {draft.follow_up?<div>
       <h3 aria-live="polite">{draft.follow_up}</h3>
@@ -76,7 +42,10 @@ export function Interview({session,update,Dictate,onBusy}){
       <label>{t("Your interview answer")}<textarea value={reply} maxLength={1200}
         disabled={busy||listening} onChange={e=>setReply(e.target.value)} placeholder={t("Speak or type what you noticed…")}/></label>
       <fieldset disabled={busy}>
-        <Dictate text={t("Record answer with Sarvam")} receive={setReply} onBusy={listen}/>
+        <p className="note">{tr('Recorded answers are private. Recording again replaces the unsaved take.','रिकॉर्ड किए जवाब निजी हैं। दोबारा रिकॉर्ड करने पर पिछली अनसहेजी रिकॉर्डिंग बदलेगी।','Record kiye jawaab private hain. Dobara record karne par pichhla unsaved take badlega.')}</p>
+        {take&&<audio key={take} controls preload="none" src={'/api/elder/sessions/'+session.id+'/takes/'+(turns.length+1)}/>}
+        <Dictate text={t("Record answer with Sarvam")} interview={{id:session.id,index:turns.length}}
+          receive={(value,token)=>{setReply(value);remember(token)}} onBusy={listen}/>
         <div className="actions">
           <button type="button" className="green" disabled={listening||!reply.trim()} onClick={()=>submit(false)}>
             {busy?t("Saving…"):turns.length===4?t("Save last answer"):t("Save and continue")}<ArrowRight/>
@@ -101,7 +70,8 @@ export function Companion({lesson,thread,onSent,Dictate}){
       text,history:chat.slice(-3).map(entry=>entry.question)
     },signal)
     setChat(prev=>[...prev,{question:text,...result}])
-    return {lines:result.supported?result.sources.map(s=>s.translation||s.text):
+    return {lines:result.supported?result.sources.map(s=>s.voice_reply&&!s.translation?
+      {text:s.text,clip:'/api/questions/'+s.voice_reply+'/voice'}:s.translation||s.text):
       [t("I could not find an answer in this lesson. You can ask another question.")]}
   }
   async function ask(e){
@@ -132,7 +102,7 @@ export function Companion({lesson,thread,onSent,Dictate}){
   return <section className="conversation">
     <small><MessageCircle/>{t("Lesson companion")}</small>
     <p className="note">{t("Ask Sarvam to find the teacher’s words in this lesson. Questions stay out of the inbox until you send them to the teacher.")}</p>
-    <HandsFree label={t("Hands-free conversation")} disabled={busy||listening}
+    <HandsFree lessonId={lesson.id} label={t("Hands-free conversation")} disabled={busy||listening}
       prompt={locale==='ta'?`${lesson.title} பற்றி என்ன தெரிந்துகொள்ள விரும்புகிறீர்கள்?`:locale==='bn'?`${lesson.title} সম্পর্কে কী জানতে চান?`:tr('What would you like to know about '+lesson.title+'?',lesson.title+' के बारे में क्या जानना चाहते हैं?',lesson.title+' ke baare mein kya jaanna chahte hain?')}
       notice={t("Ask follow-up questions out loud.")} respond={answer}/>
     <div aria-live="polite">{chat.map((entry,i)=><div className="turn" key={i} ref={last}>
@@ -142,10 +112,13 @@ export function Companion({lesson,thread,onSent,Dictate}){
         {source.context&&<div>{source.context}</div>}
         <p>{source.translation||source.text}</p>
         <Evidence source={source.source}/>
+        {source.clip&&<OriginalClip item={lesson} field={source.clip}/>}
+        {source.voice_reply&&<VoiceReply id={source.voice_reply}/>}
         {source.translation&&<details><summary>{t('Original')}</summary>{source.text}</details>}
-        <ReadAloud text={source.translation||source.text}/>
+        <ReadAloud lessonId={lesson.id} text={source.translation||source.text}/>
       </div>):<>
         <p>{t("I couldn’t find an answer in this lesson.")}</p>
+        <ReadAloud text={t('I could not find an answer in this lesson. You can ask another question.')}/>
         {thread?.available?forward(entry.question):<p>{t("This example has no teacher inbox.")}</p>}
       </>}
     </div>)}</div>

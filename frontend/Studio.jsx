@@ -1,11 +1,15 @@
+import {DraftNarration,stopSpeech} from './Narration'
 import {t,tr,locale,languageHeaders,stepLabel,Language} from './language'
 import {HandsFree} from './HandsFree'
 import {Knowledge} from './Knowledge'
+import {ClipReview} from './VoiceClips'
 import React, {useEffect, useRef, useState} from 'react'
 import {Interview} from './Conversation'
 import {Review,reviewData,Dictate} from './Teaching'
 import {Mic, Square} from 'lucide-react'
 import {api, audioPath, categories} from './api'
+
+import {recordStudio} from './voiceStream'
 
 const base = '/elder/sessions'
 export default function Studio({user,sarvam, onPublish}) {
@@ -25,16 +29,14 @@ export default function Studio({user,sarvam, onPublish}) {
   const [error, setError] = useState('')
   const [interviewBusy,setInterviewBusy]=useState(false)
   const [busy, setBusy] = useState(false)
-  const [seconds, setSeconds] = useState(28)
+  const [seconds, setSeconds] = useState(300)
+  const [caption,captionText]=useState('')
+  const [skill,chooseSkill]=useState('')
 
   useEffect(() => {
     api(base).then(setSessions).catch(e => setError(e.message))
     return () => {
-      const active = recorder.current
-      if (active) {
-        active.onstop = null
-        active.stream.getTracks().forEach(t => t.stop())
-      }
+      recorder.current?.controller.abort()
       recorder.current = null
     }
   }, [])
@@ -42,34 +44,37 @@ export default function Studio({user,sarvam, onPublish}) {
   useEffect(() => {
     if (mode !== 'live') return
     const tick = setInterval(() => setSeconds(s => Math.max(0,s-1)), 1000)
-    const stop = setTimeout(() => {
-      if (recorder.current?.state === 'recording') recorder.current.stop()
-    }, 28000)
+    const stop = setTimeout(() => recorder.current?.stop(), 300000)
     return () => { clearTimeout(stop); clearInterval(tick) }
   }, [mode])
 
-  async function record() {
-    setError('')
+  async function record(live) {
+    stopSpeech()
+    setError('');captionText('')
     setMode('waiting')
-    let stream
-    const element = document.getElementById('studio')
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({audio:true})
-      if (!element.isConnected) return stream.getTracks().forEach(t => t.stop())
-      const r = recorder.current = new MediaRecorder(stream)
-      const chunks = []
-      r.ondataavailable = e => chunks.push(e.data)
-      r.onstop = () => {
-        stream.getTracks().forEach(t => t.stop())
-        const blob = new Blob(chunks, {type:r.mimeType})
-        setClip({blob, url:URL.createObjectURL(blob)})
-        setMode('idle')
+    const controller=new AbortController()
+    const active=recorder.current={controller}
+    async function complete(blob,pending){
+      setMode('saving')
+      const result=await pending
+      if(controller.signal.aborted)return
+      if(result?.session)setSession(result.session)
+      else{
+        setClip({blob,url:URL.createObjectURL(blob)})
+        if(live)setError(tr('Live transcript unavailable. Check private recordings before saving this backup.',
+          'लाइव प्रतिलेख उपलब्ध नहीं। बैकअप सहेजने से पहले निजी रिकॉर्डिंग देखें।',
+          'Live transcript nahi mila. Backup save karne se pehle private recordings dekhein.'))
       }
-      r.start()
-      setSeconds(28)
+      captionText('');setMode('idle')
+    }
+    try{
+      const recording=await recordStudio(live,captionText,complete,controller.signal)
+      if(controller.signal.aborted)return
+      active.stop=recording.stop
+      setSeconds(300)
       setMode('live')
-    } catch {
-      stream?.getTracks().forEach(t => t.stop())
+    }catch{
+      controller.abort()
       setMode('idle')
       setError(t("Microphone unavailable. Check browser permissions and try again."))
     }
@@ -92,6 +97,7 @@ export default function Studio({user,sarvam, onPublish}) {
       const lesson = await api(base+'/'+session.id+'/publish', 'POST', {
         title:data.get('title'), ...reviewData(data),
         selected:data.getAll('selected'),allow_excerpts:data.has('excerpts'),
+        voice_clips:data.getAll('voice_clip'),
         revision:draft?.revision||0,difficulty:data.get('difficulty'),
         interview:data.getAll('approved').map(i=>draft.interview[Number(i)]),
         category:data.get('category'), steps:data.getAll('steps')
@@ -101,15 +107,28 @@ export default function Studio({user,sarvam, onPublish}) {
   }
 
   const draft = session?.draft
-  const formDraft=editing?{...editing,interview:draft?.interview}:draft
-  async function voiceTurn(text,signal,first){
+  const saved=session?.edits
+  const edits=saved?.revision===(draft?.revision||0)?saved:null
+  const formDraft=editing?{...editing,interview:draft?.interview}:edits?{...draft,...edits}:draft
+  function saveWork(e){
+    const data=new FormData(e.currentTarget.form)
+    run(async()=>{
+      const fields={title:data.get('title'),category:data.get('category'),steps:data.getAll('steps'),
+        revision:draft?.revision||0,difficulty:data.get('difficulty'),...reviewData(data)}
+      await api(base+'/'+session.id+'/edits','PUT',fields)
+      dirty.current=false
+      const next=await api(base)
+      setSessions(next);setSession(null);setEditing(null)
+    })
+  }
+  async function voiceTurn(text,signal,first,take){
     let saved
     if(first){
       setSession(first)
       saved=await api(base+'/'+first.id+'/process','POST',undefined,signal)
     }else{
       saved=await api(base+'/'+session.id+'/interview','POST',{
-        answer:text,index:draft.interview?.length||0
+        answer:text,index:draft.interview?.length||0,take
       },signal)
     }
     update(saved)
@@ -121,8 +140,14 @@ export default function Studio({user,sarvam, onPublish}) {
     <h2>{session ? t("Teach it in three steps") : t("Share a skill")}</h2>
     {error && <p role="alert">{t(error)}</p>}
     {busy && <p role="status">{t("Working…")}</p>}
+    {!session&&!clip&&mode==='idle'&&<label>{tr('What would you like to teach?','आप क्या सिखाना चाहते हैं?','Aap kya sikhana chahte hain?')}
+      <select value={skill} onChange={e=>chooseSkill(e.target.value)}>
+        <option value="">{tr('Choose a skill or start speaking','कौशल चुनें या बोलना शुरू करें','Skill chunein ya bolna shuru karein')}</option>
+        {categories.map(c=><option key={c} value={c}>{t(c)}</option>)}
+      </select></label>}
     <HandsFree label={t("Hands-free interview")} initialClip={!session}
-      prompt={draft?.follow_up||t("Tell me about a skill. What do you do, and how do you know when it is right?")}
+      interview={session?{id:session.id,index:draft?.interview?.length||0,handsFree:true}:null}
+      prompt={draft?.follow_up||((skill?t(skill)+'. ':'')+t("Tell me about a skill. What do you do, and how do you know when it is right?"))}
       notice={t("Your first recording and subsequent answers are saved privately. Review before publishing.")}
       disabled={busy||interviewBusy}
       hidden={!sarvam||!!clip||mode!=='idle'||!!(session&&!draft?.follow_up)}
@@ -130,6 +155,7 @@ export default function Studio({user,sarvam, onPublish}) {
     <fieldset disabled={busy}>
     {session ? <>
       <audio controls src={audioPath(session.id)}/>
+      {!draft&&session.transcript&&<p>{session.transcript}</p>}
       {draft&&<label className="check">
         <input type="checkbox" checked={!!draft.shared} disabled={interviewBusy}
           onChange={()=>run(async()=>{
@@ -160,16 +186,21 @@ export default function Studio({user,sarvam, onPublish}) {
         <p>{t("Teaching as")} {user.name}</p>
         <div key={formDraft ? 'generated'+(formDraft.revision||0):'manual'}>
           <label>{t("Lesson title")}<input required name="title" defaultValue={formDraft?.title} maxLength="100" pattern=".*\S.*"/></label>
-          <label>{t("Category")}<select name="category" defaultValue={formDraft?.category || 'Other'}>
+          <label>{t("Category")}<select name="category" defaultValue={edits?.category||skill||formDraft?.category||'Other'}>
             {categories.map(x=><option key={x} value={x}>{t(x)}</option>)}
           </select></label>
           {[0,1,2].map(i=><label key={i}>{t("Step")} {i+1}
             <textarea required name="steps" maxLength="1200" defaultValue={formDraft?.steps[i]}/>
           </label>)}
-          {formDraft&&<Knowledge item={formDraft} review id={session.id}/>}
-          <Review draft={formDraft}/>
+          {draft&&<Knowledge item={formDraft} review id={session.id}/>}
+          <Review draft={formDraft} manual={!draft}/>
+          {formDraft&&!editing&&<ClipReview session={session}/>}
         </div>
-        <p>{t("Publishing shares your name, recording and steps with everyone using this library. Manual edits are saved only on publication.")}</p>
+        <DraftNarration draft={formDraft}/>
+        <button type="button" disabled={interviewBusy||!!editing} onClick={saveWork}>{tr('Save edits and finish for now','बदलाव सहेजकर बाद में जारी रखें','Edits save karke baad mein karein')}</button>
+        <p>{tr('Saved text stays private. Select answers and audio again before publishing. Publishing shares your name, recording and lesson with the library.',
+        'सहेजे बदलाव निजी हैं। प्रकाशित करने से पहले जवाब और ऑडियो फिर चुनें। प्रकाशन पर नाम, रिकॉर्डिंग और पाठ साझा होंगे।',
+        'Saved edits private hain. Publish se pehle answers aur audio phir chunein. Publish karne par naam, recording aur lesson share honge.')}</p>
         <button disabled={interviewBusy||!!editing} className="green">{t("Approve and publish")}</button>
       </form>
       <button disabled={interviewBusy} onClick={()=>run(async()=>{
@@ -191,11 +222,17 @@ export default function Studio({user,sarvam, onPublish}) {
         setClip(null)
       })}>{t("Save privately")}</button><button onClick={()=>setClip(null)}>{t("Discard")}</button></div>
     </> : <>
-      <p>{t("Explain one skill in 28 seconds. What do you know by feel that a beginner might miss?")}</p>
-      {mode==='live' ? <button className="green" onClick={()=>recorder.current.stop()}><Square/> {t("Stop recording")} · {seconds}s</button> :
-        <button className="green" disabled={mode==='waiting'} onClick={record}><Mic/>{mode==='waiting'?t("Waiting for microphone…"):t("Start recording")}</button>}
+      <p>{tr('Record up to five minutes. Start recording keeps audio on this device until you save.', 'पाँच मिनट तक रिकॉर्ड करें। सहेजने तक सामान्य रिकॉर्डिंग डिवाइस पर रहती है।','5 minute tak record karein. Normal recording save karne tak device par rahegi.')}</p>
+      {sarvam&&mode==='idle'&&<>
+        <button type="button" className="gold" onClick={()=>record(true)}><Mic/>{tr('Live recording','लाइव रिकॉर्डिंग','Live recording')}</button>
+        <p>{tr('Streams to Sarvam and saves privately when you stop.','आवाज़ सर्वम को जाती है और रुकने पर निजी रूप से सहेजी जाती है।','Audio Sarvam ko jaata hai aur stop par privately save hota hai.')}</p>
+      </>}
+      {caption&&<p className="liveCaption" ref={node=>{if(node)node.scrollTop=node.scrollHeight}}>{caption}</p>}
+      {mode==='saving'?<p role="status">{tr('Finishing transcript and saving…','प्रतिलेख सहेजा जा रहा है…','Transcript save ho raha hai…')}</p>:
+      mode==='live' ? <button className="green" onClick={()=>recorder.current.stop()}><Square/> {t("Stop recording")} · {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</button> :
+        <button className="green" disabled={mode==='waiting'} onClick={()=>record(false)}><Mic/>{mode==='waiting'?t("Waiting for microphone…"):t("Start recording")}</button>}
       {mode==='idle' && sessions.length>0 && <><h3>{t("Private recordings")}</h3>
-        {sessions.map(s=><button key={s.id} onClick={()=>setSession(s)}>{s.draft?.title || 'Recording #'+s.id} →</button>)}</>}
+        {sessions.map(s=><button key={s.id} onClick={()=>setSession(s)}>{s.edits?.title||s.draft?.title || 'Recording #'+s.id} →</button>)}</>}
     </>}
     </fieldset>
   </section>

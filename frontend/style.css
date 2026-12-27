@@ -66,6 +66,13 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 #studio p{font-size:16px}
 #studio button{margin:10px 0}
 #studio audio{width:100%}
+.originalClip{padding:12px;background:#edf1e6;border-radius:15px;margin:12px 0}
+.originalClip audio{width:100%;height:40px;display:block;margin:8px 0 0}
+.originalClip small{letter-spacing:1px;color:#245447}
+.clipReview{margin:22px 0;border-block:1px solid #d9d8c8;padding:16px 0}
+.clipReview summary{font-weight:700;cursor:pointer}
+.clipReview>section{border-top:1px solid #d9d8c8;padding-top:4px}
+.liveCaption{max-height:9em;overflow:auto;border-left:3px solid #bd532e;padding:0 12px;overflow-wrap:anywhere}
 [role=alert]{color:#a0381c}
 button:disabled{opacity:.55;cursor:wait}
 .mark[aria-pressed=true]{background:#ffd083;color:#183b35}
@@ -168,3 +175,74 @@ html:is([lang=hi],[lang=ta],[lang=bn]) small{text-transform:none;font-size:14px}
 @media(max-width:900px){.bar{flex-wrap:wrap;height:auto;padding-top:10px}.bar strong{margin-right:auto}nav{order:5;width:100%;height:48px;justify-content:space-around}}
 @media(max-width:580px){.bar{gap:4px}.bar .language{font-size:12px;padding:7px 4px;max-width:83px}.bar strong{font-size:19px}.bar strong svg{width:22px}.bar .green{padding:9px;font-size:12px}.profile summary{padding:7px 11px}.bar>button:not(.green){padding:4px}}
 @media(max-width:440px){.bar .green{order:3;margin:3px auto;width:100%;justify-content:center}}
+
+/* Bulbul playback */
+.narrate{margin:6px 0;text-align:left}
+.narrate .narrateActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.narrate .narrateActions button,.conversation .narrate .read{display:inline-flex;flex:0 1 auto;flex-direction:row;align-items:center;gap:6px;border-radius:18px;color:#245447;background:#edf1e6;padding:7px 11px;font-size:14px;font-weight:700;text-transform:none}
+.narrate .narrateActions button svg{width:16px;height:16px}
+.narrate .narrateActions button:disabled{opacity:.75}
+.hero .narrate{margin:0 0 16px}
+.hero .narrate button{color:#fff4d6;background:#ffffff19}
+.narrationPlayer{background:#ebf0e5;border:1px solid #d9e2d0;border-radius:16px;margin:14px 0;padding:14px}
+.narrationPlayer small{color:#365f51;letter-spacing:1.4px;margin-bottom:8px}
+.narrationPlayer .narrateActions .read{background:#184c41;color:white;padding:9px 14px}
+.narrationPlayer .narrateActions select{flex:none;width:auto;max-width:92px;border:1px solid #c5d3c8;color:#214c43;background:#fffdf8;padding:8px 10px;border-radius:18px;margin:0 0 0 auto;font:inherit;font-size:14px}
+.narrate p,#studio .narrate p{font-size:15px;margin:9px 0 0;overflow-wrap:anywhere}
+.narrate p[aria-live]{max-height:9em;overflow-y:auto}
+
+.bell{position:relative;padding:10px;border-radius:50%;border:1px solid #d9dccf}
+.bell span{position:absolute;top:-5px;right:-5px;padding:2px 5px;min-width:19px;font-size:12px;border-radius:16px;background:#b54120;color:white;font-weight:700}
+.bar .noticeList{width:min(94vw,460px);max-height:82svh;padding:28px;overflow-y:auto}
+.noticeList h2{margin:6px 0 16px}
+.noticeList .actions{justify-content:space-between;color:#45685e;margin-bottom:14px}
+.noticeList .noticeItem{display:flex;text-align:left;align-items:flex-start;gap:14px;width:100%;padding:16px 12px;border-top:1px solid #dddacf}
+.noticeItem svg{flex:none;color:#ae482a}
+.noticeItem b,.noticeItem time{display:block;margin:4px 0;font-size:18px}
+.noticeItem time{font-size:12px;color:#516e64}
+.noticeItem.unread{background:#f9e9ce;border-radius:12px}
+.inbox form:focus,.discussion>div:focus{outline:2px solid #c07230;outline-offset:5px;border-radius:14px}
+.inbox .replyRecorder{background:#fffaf1;padding:16px;border-radius:16px;margin-top:14px}
+.replyRecorder audio{width:100%}
+.replyRecorder p,.inbox .check{font-size:14px;line-height:1.45}
+.inbox .check{display:block;margin:14px 0}
+.inbox .check input{width:18px;height:18px;margin:0 6px 0 0;vertical-align:middle}
+@media(max-width:580px){.bar .bell{padding:6px}.bar .noticeList{padding:20px}.bar .noticeList .noticeItem{padding:14px}}
+.alertSettings{background:#f4f1e6;padding:12px 14px;margin-bottom:16px;border-radius:14px;color:#254e43;font-size:15px}
+.alertSettings summary{cursor:pointer;font-weight:700}
+.alertSettings summary svg{vertical-align:middle}
+.alertSettings fieldset{border:0;margin:0;padding:0;min-width:0}
+.alertSettings strong{display:block;margin:15px 0 6px}
+.alertSettings p{font-size:14px;margin:7px 0;line-height:1.45}
+.bar .alertSettings button{padding:8px 12px;background:#215749;color:white;border-radius:10px;font-size:14px}
+.alertSettings input{display:block;width:100%;padding:9px;margin:8px 0;letter-spacing:4px}
+.alertSettings form{margin-bottom:8px}
+.announcementSettings{margin:0 0 12px;padding:14px;border:1px solid #d1dcce;border-radius:14px;background:#f3f7ed;color:#234f41}
+.announcementSettings label{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700}
+.announcementSettings input{width:20px;height:20px;accent-color:#215749;margin:0}
+.announcementSettings p{font-size:14px;line-height:1.45;margin:7px 0 0}
+.voiceBanner{position:fixed;z-index:1000;bottom:24px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw}
+.voiceBanner button,.bar .voiceBanner button{display:flex;align-items:center;gap:9px;border-radius:24px;padding:13px 20px;background:#215749;color:#fff;box-shadow:0 4px 24px #18352b35}
+.tipGrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin-bottom:28px}
+.savedTip,.editLesson,.searchExcerpt{background:#f4f2e8;border:1px solid #e1ddcf;padding:16px;border-radius:16px;overflow-wrap:anywhere}
+.savedTip p,.searchExcerpt p,.editLesson p{font-size:16px;line-height:1.5}
+.searchExcerpt{margin-top:8px;font-size:15px}
+.searchExcerpt p{margin:0}
+button.saveTip{background:#edf2e6;color:#254d42;border-radius:20px;padding:9px 15px;margin:5px 0;font-size:14px}
+.saveTip[aria-pressed=true]{background:#f9e9ce}
+.editLesson summary{cursor:pointer;font-weight:bold;margin:6px 0}
+.editLesson fieldset{border:0;padding:0;min-width:0}
+.editLesson label{display:block;margin:14px 0}
+.editLesson textarea,.editLesson input:not([type=checkbox]),.editLesson select{display:block;width:100%;padding:10px;border:1px solid #c6cbb9;border-radius:9px;font:inherit}
+.editLesson textarea{min-height:88px}
+dialog.recovery,.bar dialog.recovery{width:min(420px,92vw);padding:28px;max-height:90svh;overflow:auto;white-space:normal;color:#20473c;text-align:left}
+.recovery code{display:block;background:#eff1e8;padding:12px;user-select:all;overflow-wrap:anywhere}
+.recovery input{display:block;width:100%;padding:10px;border:1px solid #bcc8ba;border-radius:9px;margin:6px 0 14px}
+.recovery label{display:block}
+.profile .recovery .green{color:white}
+.pathway{padding:22px 24px;background:#ecf1e6;border:1px solid #d5dfcc;border-radius:18px;margin-bottom:22px}
+.pathway button{display:flex;justify-content:space-between;align-items:center;gap:18px;text-align:left;white-space:normal;padding:12px 0;width:100%;font-size:17px}
+.pathway details button{border-top:1px solid #ccd8c8}
+.pathway button>span:last-child{font-size:13px;flex:none}
+.pathway summary{cursor:pointer;color:#406055}
+.pathway details[open] summary{margin-bottom:12px}

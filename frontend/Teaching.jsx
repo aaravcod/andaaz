@@ -1,19 +1,24 @@
 import {t,tr,locale,languageHeaders,stepLabel,Language} from './language'
 import {HandsFree} from './HandsFree'
-import {Companion,ReadAloud,stopSpeech} from './Conversation'
+import {Companion} from './Conversation'
+import {ReadAloud,stopSpeech,openMicrophone} from './Narration'
 import React,{useEffect,useState,useRef} from 'react'
-import {Eye,Ear,Hand,Wind,Mic,Square,Volume2,Star} from 'lucide-react'
-import {api,audioPath} from './api'
+import {Eye,Ear,Hand,Wind,Mic,Square,Star} from 'lucide-react'
+import {api} from './api'
+import {recordStudio} from './voiceStream'
+import {useUpdates,useQuestionFocus,refreshUpdates,VoiceReply,ReadMarker} from './Notifications'
+import {OriginalClip,clipPath} from './VoiceClips'
 
 const icons={smell:Wind,sight:Eye,touch:Hand,sound:Ear}
 const senses=Object.keys(icons)
 const fields={situation:t("What decision will the learner face?"),correct:t("Correct action"),alternative:t("Common mistake"),explanation:t("Why is that the right action?")}
 
-export function Dictate({receive,text=t("Speak with Sarvam"),onBusy}){
+export function Dictate({receive,text=t("Speak with Sarvam"),onBusy,interview}){
   const rec=useRef(), [status,set]=useState(''),[error,report]=useState('')
   useEffect(()=>()=>{if(rec.current){
     rec.current.onstop=null
-    rec.current.stream.getTracks().forEach(t=>t.stop())
+    rec.current.stream?.getTracks().forEach(t=>t.stop())
+    rec.current.controller?.abort()
   }},[])
   useEffect(()=>{onBusy?.(!!status)},[status,onBusy])
   async function start(e){
@@ -23,7 +28,23 @@ export function Dictate({receive,text=t("Speak with Sarvam"),onBusy}){
     report('');set('waiting')
     let stream
     try{
-      stream=await navigator.mediaDevices.getUserMedia({audio:true})
+      if(interview){
+        const controller=new AbortController()
+        const active=rec.current={controller}
+        const recording=await recordStudio(false,null,async blob=>{
+          set('working')
+          try{
+            const result=await api('/transcribe','POST',blob,controller.signal,interview)
+            if(el.isConnected)receive(result.text,result.take)
+          }catch(e){if(!controller.signal.aborted)report(e.message)}
+          finally{set('')}
+        },controller.signal)
+        active.stop=recording.stop
+        set('live')
+        setTimeout(recording.stop,20000)
+        return
+      }
+      stream=await openMicrophone({audio:true})
       if(!el.isConnected)return stream.getTracks().forEach(t=>t.stop())
       const r=rec.current=new MediaRecorder(stream), parts=[]
       r.ondataavailable=e=>parts.push(e.data)
@@ -47,20 +68,22 @@ export function Dictate({receive,text=t("Speak with Sarvam"),onBusy}){
    {error&&<p role="alert">{t(error)}</p>}</>
 }
 
-function Signs({values={}}){
+function Signs({values={},lesson}){
   const [chosen,pick]=useState(null)
   const active=values[chosen]?chosen:senses.find(k=>values[k])
   return <div className="signs">
     <small>{t("What to notice")}</small>
     <div>{senses.map(k=>{
       const Icon=icons[k]
-      return <button key={k} type="button" aria-pressed={k===active} disabled={!values[k]} onClick={()=>pick(k)}><Icon/>{t(k)}</button>
+      return <button key={k} type="button" aria-pressed={k===active} disabled={!values[k]} onClick={()=>{stopSpeech();pick(k)}}><Icon/>{t(k)}</button>
     })}</div>
     <p aria-live="polite">{active?values[active]:t("Add a sign below to light up a sense.")}</p>
+    {active&&<ReadAloud lessonId={lesson?.id} text={values[active]} label={tr('Hear this sign','संकेत सुनें','Sanket sunein')}/>}
+    <OriginalClip item={lesson} field={'cues.'+active}/>
   </div>
 }
 
-export function Review({draft}){
+export function Review({draft,manual=!draft}){
   const [values,set]=useState(draft?.cues||{})
   const [question,ask]=useState(draft?.follow_up||t("How did you know it was ready?"))
   const [include,toggle]=useState(!!draft?.practice)
@@ -86,8 +109,8 @@ export function Review({draft}){
         <input type="checkbox" name="approved" value={i}/> {turn.question} <br/>{turn.answer}
       </label>)}
     </div>}
-    {!draft&&<><label>{t("Interview question")}<input name="follow_up" value={question} maxLength={1200} onChange={e=>ask(e.target.value)}/></label>
-    <label>{t("Your answer")}<textarea ref={reply} name="answer" maxLength={1200}/></label>
+    {manual&&<><label>{t("Interview question")}<input name="follow_up" value={question} maxLength={1200} onChange={e=>ask(e.target.value)}/></label>
+    <label>{t("Your answer")}<textarea ref={reply} name="answer" maxLength={1200} defaultValue={draft?.answer}/></label>
     <Dictate receive={value=>reply.current.value=value}/></>}
     <details open={!!draft}><summary>{t("Review sensory cues")}</summary>
     {senses.map(k=><label key={k}>{locale==='en'?k[0].toUpperCase()+k.slice(1):t(k)}
@@ -116,12 +139,13 @@ function FreePractice({lesson}){
     const result=await api('/lessons/'+lesson.id+'/practice','POST',{text,previous},signal)
     result.feedback=t(result.feedback)
     result.explanation=lesson.practice.explanation
-    show({...result,text})
+    show({...result,text,manual:!signal,attemptId:Date.now()})
     write('')
     report('')
     const done=result.verdict==='correct'
     const lines=[result.feedback]
-    if(done||result.verdict==='incorrect')lines.push(result.explanation)
+    const clip=clipPath(lesson,'practice.explanation')
+    if(done||result.verdict==='incorrect')lines.push(clip?{clip,text:result.explanation}:result.explanation)
     if(result.verdict==='incorrect')lines.push(t("Try again. What would you do and why?"))
     return {lines,done}
   }
@@ -132,7 +156,7 @@ function FreePractice({lesson}){
     finally{wait(false)}
   }
   return <div className="freePractice">
-    <HandsFree label={t("Hands-free practice")} disabled={busy||listening}
+    <HandsFree lessonId={lesson.id} label={t("Hands-free practice")} disabled={busy||listening}
       prompt={previous?attempt.feedback:lesson.practice.situation}
       notice={t("Explain your decision in your own words.")} respond={evaluate}/>
     {attempt&&<div className="feedback" role="status">
@@ -140,7 +164,10 @@ function FreePractice({lesson}){
       <p>{t("You said")} “{attempt.text}”</p>
       <div className="ratings"><span>{t("Action")} · {ratings[attempt.action]}</span><span>{t("Reason")} · {ratings[attempt.reason]}</span></div>
       <p>{attempt.feedback}</p>
+      <ReadAloud lessonId={lesson.id} text={[attempt.feedback,...(['correct','incorrect'].includes(attempt.verdict)&&!lesson.clips?.['practice.explanation']?[attempt.explanation]:[])]}
+        label={tr('Hear feedback','सुझाव सुनें','Feedback sunein')}/>
       {['correct','incorrect'].includes(attempt.verdict)&&<><small>{t("Teacher’s explanation")}</small><p>{attempt.explanation}</p></>}
+      {['correct','incorrect'].includes(attempt.verdict)&&<OriginalClip key={attempt.attemptId} item={lesson} field="practice.explanation" autoPlay={attempt.manual&&attempt.verdict==='incorrect'}/>}
       <button type="button" onClick={()=>show(null)}>{t("Start over")}</button>
     </div>}
     <form onSubmit={submit}>
@@ -157,22 +184,22 @@ function FreePractice({lesson}){
 }
 
 function Practice({lesson,elder}){
+  const [progressError,reportProgress]=useState('')
   const p=lesson.practice
   const [choices]=useState(()=>Math.random()<.5?[p.correct,p.alternative]:[p.alternative,p.correct])
   const [selected,choose]=useState(null),[heard,show]=useState('')
   const correct=selected===p.correct
-  function play(){
-    if(!window.speechSynthesis)return
-    speechSynthesis.cancel()
-    const voice=new SpeechSynthesisUtterance(p.explanation)
-    voice.lang=locale!=='en'||/[\u0900-\u097f]/.test(p.explanation)?'hi-IN':'en-IN'
-    voice.rate=.87
-    speechSynthesis.speak(voice)
-  }
+  const clip=clipPath(lesson,'practice.explanation')
+  const [attemptId,retry]=useState(0)
   function answer(value){
+    stopSpeech()
     choose(value)
-    if(value!==p.correct)play()
-    else window.speechSynthesis?.cancel()
+    retry(n=>n+1)
+    if(!elder){
+      reportProgress('')
+      api('/lessons/'+lesson.id+'/practice-choice','POST',{correct:value===p.correct,version:lesson.version||1})
+        .catch(e=>reportProgress(e.message))
+    }
   }
   function recognise(text){
     const clean=text.toLowerCase().replace(/[.,!?।]/g,'').trim()
@@ -184,14 +211,18 @@ function Practice({lesson,elder}){
   }
   return <div className="practice">
     <small>{t("Practise the decision")}</small><p>{p.situation}</p>
+    <ReadAloud lessonId={lesson.id} text={p.situation} label={tr('Hear the scenario','स्थिति सुनें','Situation sunein')}/>
     {!elder&&<FreePractice lesson={lesson}/>}
+    <ReadAloud lessonId={lesson.id} text={choices} label={tr('Hear both choices','दोनों विकल्प सुनें','Dono options sunein')}/>
     {choices.map((c,i)=><button className="choice" key={i} aria-pressed={selected===c} onClick={()=>{show('');answer(c)}}>{i+1}. {c}</button>)}
     <Dictate text={t("Say one or two with Sarvam")} receive={recognise}/>
     {heard&&<p>{heard}</p>}
+    {progressError&&<p role="alert">{progressError}</p>}
     {selected&&<div className="feedback" role="status"><b>{correct?t("That’s right"):t("Try again")}</b>
       <p>{p.explanation}</p>
-      {window.speechSynthesis&&<button onClick={play}><Volume2/>{t("Replay simulated voice")}</button>}
-      {lesson.recording_id&&<><p>{t("Original lesson recording")}</p><audio controls src={audioPath(lesson.recording_id)}/></>}
+      {clip?<OriginalClip key={attemptId} item={lesson} field="practice.explanation" autoPlay={!correct}/>:
+        <ReadAloud key={attemptId} lessonId={lesson.id} auto={!correct} text={p.explanation}
+          label={tr('Hear explanation','कारण सुनें','Explanation sunein')}/>}
     </div>}
   </div>
 }
@@ -243,44 +274,125 @@ function LessonFeedback({id}){
   </details>
 }
 
-export function LessonTools({lesson,elder}){
-  const [thread,set]=useState(null),[error,report]=useState('')
+export function LessonTools({lesson,elder,target,notices}){
   const path='/lessons/'+lesson.id+'/questions'
-  useEffect(()=>{api(path).then(set).catch(e=>report(e.message))},[path])
+  const {data:thread,error,reload}=useUpdates(path)
+  useQuestionFocus(target,thread?.questions)
   return <>
-    {Object.keys(lesson.cues||{}).length>0&&<Signs values={lesson.cues}/>}
-    {lesson.answer&&<blockquote>{lesson.follow_up}<p>{lesson.answer}</p></blockquote>}
-    {lesson.interview?.map((turn,i)=><details className="turn" key={i}><summary>{turn.question}</summary><p>{turn.answer}</p></details>)}
+    {Object.keys(lesson.cues||{}).length>0&&<Signs values={lesson.cues} lesson={lesson}/>}
+    {lesson.answer&&<blockquote>{lesson.follow_up}<p>{lesson.answer}</p><ReadAloud lessonId={lesson.id} text={[lesson.follow_up,lesson.answer]} label={t('Listen')}/></blockquote>}
+    {lesson.interview?.map((turn,i)=><details className="turn" key={i}><summary>{turn.question}</summary><p>{turn.answer}</p><ReadAloud lessonId={lesson.id} text={[turn.question,turn.answer]} label={t("Listen")}/><OriginalClip item={lesson} field={'interview.'+i}/></details>)}
     {!elder&&<Companion lesson={lesson} thread={thread} Dictate={Dictate}
-      onSent={result=>set(prev=>({...prev,questions:[...prev.questions,result]}))}/>}
+      onSent={reload}/>}
     {lesson.practice&&<Practice lesson={lesson} elder={elder}/>}
     {!elder&&<LessonFeedback id={lesson.id}/>}
     {error&&<p role="alert">{t(error)}</p>}
     {thread?.available&&<div className="discussion"><small>{t("Ask")} {lesson.teacher}</small>
-      {thread.questions.map((q,i)=><div key={i}><h4>{q.question}</h4><TranslateText text={q.question}/><p>{q.answer||t("Waiting for the elder’s reply")}</p>{q.answer&&<TranslateText text={q.answer}/>}</div>)}
+      {thread.questions.map(q=><div key={q.id} id={'question-'+q.id} tabIndex={-1}>
+        <ReadMarker notices={notices} question={q.id}/>
+        <h4>{q.question}</h4><ReadAloud lessonId={q.answer?lesson.id:undefined} text={[q.question,q.answer]} label={t('Listen')}/>
+        <TranslateText text={q.question}/><p aria-live="polite">{q.answer||t("Waiting for the elder’s reply")}</p>
+        {q.voice&&<VoiceReply id={q.id}/>}
+        {q.answer&&<TranslateText text={q.answer}/>}</div>)}
     </div>}
   </>
 }
 
-export function Inbox(){
-  const [rows,set]=useState(null),[error,report]=useState('')
-  const load=()=>api('/elder/questions').then(set).catch(e=>report(e.message))
-  useEffect(()=>{load()},[])
-  async function answer(e,id){
-    e.preventDefault()
+function ReplyForm({q,notices}){
+  const [note,saveNote]=useState(q.note)
+  const [reply,write]=useState(q.note?.transcript||'')
+  const [share,allow]=useState(false),[status,set]=useState(''),[error,report]=useState('')
+  const [dictating,listen]=useState(false),[seconds,count]=useState(60)
+  const capture=useRef()
+  const path='/elder/questions/'+q.id
+  const live=status==='recording'
+  const busy=!!status||dictating
+  useEffect(()=>()=>capture.current?.controller.abort(),[])
+  useEffect(()=>{
+    if(!live)return
+    const tick=setInterval(()=>count(n=>Math.max(0,n-1)),1000)
+    const timeout=setTimeout(()=>capture.current?.stop(),60000)
+    return ()=>{clearInterval(tick);clearTimeout(timeout)}
+  },[live])
+  async function record(){
+    stopSpeech()
+    if(live){capture.current.stop();return}
+    if(reply.trim()&&!confirm(tr('Replace this draft with a new voice note?','नए संदेश से मसौदा बदलें?','Naye voice note se draft badlein?')))return
+    report('');set('connecting')
+    const controller=new AbortController()
+    const active=capture.current={controller}
     try{
-      await api('/elder/questions/'+id+'/answer','POST',{text:e.currentTarget.elements.reply.value})
-      set(prev=>prev.filter(q=>q.id!==id))
-    }catch(e){report(e.message)}
+      const recording=await recordStudio(false,null,async blob=>{
+        set('working')
+        try{
+          const next=await api(path+'/voice','POST',blob,controller.signal)
+          saveNote(next);write(next.transcript);allow(false)
+        }catch(e){if(!controller.signal.aborted)report(e.message)}
+        finally{set('')}
+      },controller.signal,60*50)
+      active.stop=recording.stop
+      count(60);set('recording')
+    }catch{
+      controller.abort();set('');report(t('Check microphone access and try again.'))
+    }
   }
-  return <section className="inbox"><h2>{t("Learner questions")}</h2><button onClick={load}>{t("Refresh inbox")}</button>
+  async function remove(){
+    stopSpeech();set('working');report('')
+    try{
+      await api(path+'/voice/'+note.token,'DELETE')
+      saveNote(null);allow(false)
+    }catch(e){report(e.message)}
+    finally{set('')}
+  }
+  async function submit(e){
+    e.preventDefault()
+    if(busy||!reply.trim()||reply.length>1200)return
+    stopSpeech();report('');set('working')
+    try{
+      await api(path+'/answer','POST',{text:reply,voice_token:note?.token,publish_voice:share})
+      refreshUpdates()
+    }catch(e){report(e.message);set('')}
+  }
+  return <form id={'question-'+q.id} tabIndex={-1} onSubmit={submit}>
+    <small>{q.priority&&tr('Priority · ','प्राथमिकता · ','Priority · ')}{q.title}</small>
+    <h3>{q.question}</h3>
+    <ReadMarker notices={notices} question={q.id}/>
+    <fieldset disabled={busy}><ReadAloud text={q.question}/><TranslateText text={q.question}/></fieldset>
+    <div className="replyRecorder">
+      <button type="button" className="gold" disabled={busy&&!live} onClick={record}>
+        {live?<><Square/>{t('Stop recording')} · {seconds}s</>:<><Mic/>{note?tr('Record again','फिर रिकॉर्ड करें','Phir record karein'):tr('Record voice note','आवाज़ में जवाब दें','Voice note record karein')}</>}
+      </button>
+      <p className="note" role="status">{status&&!live?t('Please wait…'):
+        tr('Up to 60 seconds. Sarvam transcribes the note. It stays private until you share it.',
+        '60 सेकंड तक। सर्वम आवाज़ को लिखेगा। साझा करने तक रिकॉर्डिंग निजी रहेगी।',
+        '60 seconds tak. Sarvam note ko text mein badlega. Share karne tak recording private hai.')}</p>
+      {note&&<>
+        <audio controls preload="none" key={note.token} src={'/api/questions/'+q.id+'/voice'}/>
+        <button type="button" disabled={busy} onClick={remove}>{tr('Remove audio and keep text','आवाज़ हटाएँ और शब्द रखें','Audio hata kar text rakhein')}</button>
+      </>}
+    </div>
+    <textarea id={'reply-'+q.id} name="reply" required maxLength={1200} value={reply} disabled={busy}
+      onChange={e=>write(e.target.value)} aria-label={t('Your answer')}/>
+    {reply.length>1200&&<p role="alert">{tr('Shorten the transcript to 1200 characters.','जवाब 1200 अक्षरों तक रखें।','Jawaab 1200 characters tak rakhein.')}</p>}
+    {!note&&<fieldset disabled={!!status}><Dictate receive={write} onBusy={listen}/></fieldset>}
+    <fieldset disabled={busy}>
+      <ReadAloud text={()=>reply} label={tr('Preview answer','जवाब सुनें','Jawaab sunein')}/>
+      {note&&<label className="check"><input type="checkbox" checked={share} onChange={e=>allow(e.target.checked)}/>
+        {tr('Share my full voice note with everyone who can open this lesson. Otherwise only the text is published and the audio is deleted.',
+        'पाठ देखने वालों के साथ पूरी रिकॉर्डिंग साझा करें। अन्यथा केवल शब्द प्रकाशित होंगे और रिकॉर्डिंग हट जाएगी।',
+        'Lesson dekhne walon se poora voice note share karein. Warna sirf text publish hoga aur audio delete ho jaayega.')}</label>}
+      <button className="green" disabled={!reply.trim()||reply.length>1200}>{t('Add answer to lesson')}</button>
+    </fieldset>
     {error&&<p role="alert">{t(error)}</p>}
-    {rows?.length===0&&<p>{t("No unanswered questions yet.")}</p>}
-    {rows?.map(q=><form key={q.id} onSubmit={e=>answer(e,q.id)}>
-      <small>{q.priority&&tr('Priority · ','प्राथमिकता · ','Priority · ')}{q.title}</small><h3>{q.question}</h3><TranslateText text={q.question}/>
-      <textarea id={"reply-"+q.id} name="reply" required maxLength={1200} aria-label={t("Your answer")}/>
-      <Dictate receive={text=>document.getElementById('reply-'+q.id).value=text}/>
-      <button className="green">{t("Add answer to lesson")}</button>
-    </form>)}
+  </form>
+}
+
+export function Inbox({target,notices}){
+  const {data:rows,error,reload}=useUpdates('/elder/questions')
+  useQuestionFocus(target,rows)
+  return <section className="inbox"><h2>{t('Learner questions')}</h2><button onClick={reload}>{t('Refresh inbox')}</button>
+    {error&&<p role="alert">{t(error)}</p>}
+    {rows?.length===0&&<p>{t('No unanswered questions yet.')}</p>}
+    {rows?.map(q=><ReplyForm key={q.id} q={q} notices={notices}/>)}
   </section>
 }

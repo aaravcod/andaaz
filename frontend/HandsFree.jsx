@@ -1,45 +1,21 @@
+import {speechAudio,stopSpeech,openMicrophone} from './Narration'
 import {t,tr,locale,languageHeaders,stepLabel,Language} from './language'
 import micUrl from './mic-worklet.js?url'
 import React,{useEffect,useRef,useState} from 'react'
 import {AudioLines,Pause,Play,Square} from 'lucide-react'
 import {api} from './api'
 
-const maxTurn = 25000
+import {liveSocket,pcm,wav,maxFrames} from './voiceStream'
 const stopTracks = stream => stream?.getTracks().forEach(t=>t.stop())
 
-// Speech detection runs alongside playback. Only the detected turn plus a short
-// lead-in leaves the browser. Downsample to 16 kHz for a bounded mono WAV.
-function wav(frames,rate){
-  const samples=frames.length*frames[0].length
-  const ratio=rate/16000
-  const count=Math.floor(samples/ratio)
-  const buffer=new ArrayBuffer(44+2*count), data=new DataView(buffer)
-  function label(at,s){for(let i=0;i<s.length;i++)data.setUint8(at+i,s.charCodeAt(i))}
-  label(0,'RIFF');data.setUint32(4,buffer.byteLength-8,true);label(8,'WAVEfmt ')
-  data.setUint32(16,16,true);data.setUint16(20,1,true);data.setUint16(22,1,true)
-  data.setUint32(24,16000,true);data.setUint32(28,32000,true)
-  data.setUint16(32,2,true);data.setUint16(34,16,true)
-  label(36,'data');data.setUint32(40,2*count,true)
-  let cursor=0
-  for(let i=0;i<count;i++){
-    const end=Math.floor((i+1)*ratio), start=cursor
-    let sum=0
-    while(cursor<end){
-      sum+=frames[Math.floor(cursor/frames[0].length)][cursor%frames[0].length]
-      cursor++
-    }
-    data.setInt16(44+i*2,32767*Math.min(1,Math.max(-1,sum/(end-start))),true)
-  }
-  return new Blob([buffer],{type:'audio/wav'})
-}
-
-function exchange(stream,context,signal,status,meter,turn){
+function exchange(stream,context,signal,status,meter,turn,mode,display,interview,lessonId){
   return new Promise((resolve,reject)=>{
     const input=context.createMediaStreamSource(stream)
     const mic=new AudioWorkletNode(context,'mic-frames',{numberOfOutputs:0})
     const playback=new AbortController()
     let detected=false, closed=false, waiting=false, hits=0,quiet=0,timer
     const frames=[]
+    let channel
     function finish(error){
       if(closed)return
       closed=true
@@ -51,14 +27,15 @@ function exchange(stream,context,signal,status,meter,turn){
       signal.removeEventListener('abort',abort)
       meter(0)
       if(error)reject(error)
-      else resolve(detected?wav(frames,context.sampleRate):null)
+      else resolve(detected?{frames,pending:channel.finish()}:null)
     }
     const abort=()=>finish(signal.reason)
     signal.addEventListener('abort',abort,{once:true})
     mic.onprocessorerror=()=>finish(Error('Microphone disconnected.'))
     mic.port.onmessage=({data})=>{
       if(closed)return
-      frames.push(data)
+      const frame=pcm(data)
+      frames.push(frame)
       if(!detected&&frames.length>21)frames.shift()
       let energy=0
       for(const x of data)energy+=x*x
@@ -69,13 +46,17 @@ function exchange(stream,context,signal,status,meter,turn){
         hits=loud?hits+1:Math.max(0,hits-2)
         if(hits>=(waiting?6:8)){
           detected=true
+          display('')
+          channel=liveSocket(mode,display,signal,interview)
+          frames.forEach(channel.push)
           clearTimeout(timer)
           playback.abort()
           status('Hearing you')
         }
       }else{
+        channel.push(frame)
         quiet=loud?0:quiet+1
-        if(quiet>=68||frames.length*20>=maxTurn)finish()
+        if(quiet>=68||frames.length>=(mode==="capture"?maxFrames:3000))finish()
       }
     }
     stream.getTracks().forEach(t=>t.enabled=true)
@@ -83,7 +64,7 @@ function exchange(stream,context,signal,status,meter,turn){
     async function read(){
       for(const line of turn.lines){
         playback.signal.throwIfAborted()
-        await say(line,context,playback.signal,status)
+        await say(line,context,playback.signal,status,lessonId)
       }
       if(closed||detected)return
       if(turn.done){finish();return}
@@ -95,11 +76,10 @@ function exchange(stream,context,signal,status,meter,turn){
   })
 }
 
-async function say(text,context,signal,status){
+async function say(text,context,signal,status,lessonId){
   status('Preparing voice')
-  const result=await fetch('/api/speech',{method:'POST',signal,
-    headers:{'Content-Type':'application/json',...languageHeaders,'X-Andaaza':'1'},body:JSON.stringify({text})})
-  if(!result.ok)throw Error('Sarvam audio is unavailable. You can continue by text.')
+  const result=text.clip?await fetch(text.clip,{signal}):await speechAudio(text,lessonId,signal)
+  if(text.clip&&!result.ok)throw Error('Original recording unavailable.')
   const buffer=await context.decodeAudioData(await result.arrayBuffer())
   signal.throwIfAborted()
   status('Speaking')
@@ -114,12 +94,12 @@ async function say(text,context,signal,status){
   })
 }
 
-export function HandsFree({label,prompt,respond,disabled,notice,initialClip,hidden}){
+export function HandsFree({label,prompt,respond,disabled,notice,initialClip,hidden,interview,lessonId}){
   const dialog=useRef(),run=useRef(),current=useRef(),level=useRef()
   const [phase,status]=useState(''),[message,display]=useState(''),[heard,show]=useState('')
   const [error,report]=useState('')
   const latest=useRef()
-  latest.current={respond,initialClip}
+  latest.current={respond,initialClip,interview}
   function release(){
     const job=run.current
     run.current=null
@@ -150,8 +130,7 @@ export function HandsFree({label,prompt,respond,disabled,notice,initialClip,hidd
   async function start(resume=false){
     if(run.current)return
     if(!resume){
-      document.querySelectorAll('audio').forEach(a=>a.pause())
-      window.speechSynthesis?.cancel()
+      stopSpeech()
       current.current={lines:[prompt]}
       show('')
       dialog.current.showModal()
@@ -168,21 +147,24 @@ export function HandsFree({label,prompt,respond,disabled,notice,initialClip,hidd
       await context.resume()
       await context.audioWorklet.addModule(micUrl)
       signal.throwIfAborted()
-      const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})
+      const stream=await openMicrophone({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})
       if(signal.aborted){stopTracks(stream);return}
       job.stream=stream
       stream.getTracks().forEach(t=>t.enabled=false)
       for(;;){
         const turn=current.current
-        display(turn.lines.join(' '))
+        display(turn.lines.map(line=>line.text||line).join(' '))
+        const capture=latest.current.initialClip
         const clip=await exchange(stream,context,signal,status,value=>{
           if(level.current)level.current.value=value
-        },turn)
+        },turn,capture?"capture":"turn",show,latest.current.interview,lessonId)
         signal.throwIfAborted()
         if(!clip||turn.done){release();status('Finished');return}
         status('Transcribing')
-        const capture=latest.current.initialClip
-        const result=await api(capture?'/elder/voice-start':'/transcribe','POST',clip,signal)
+        let result=await clip.pending
+        signal.throwIfAborted()
+        if(result.uncertain)throw Error(tr('Check private recordings before retrying.','पहले निजी रिकॉर्डिंग देखें।','Pehle private recordings dekhein.'))
+        if(result.failed)result=await api(capture?'/elder/voice-start':'/transcribe','POST',wav(clip.frames),signal,latest.current.interview)
         signal.throwIfAborted()
         const text=result.text.trim()
         if(result.command==='stop'){stop();return}
@@ -190,7 +172,7 @@ export function HandsFree({label,prompt,respond,disabled,notice,initialClip,hidd
         if(result.command==='repeat')continue
         show(text)
         status('Thinking')
-        const next=await latest.current.respond(text,signal,result.session)
+        const next=await latest.current.respond(text,signal,result.session,result.take)
         signal.throwIfAborted()
         current.current=next
       }
@@ -204,16 +186,16 @@ export function HandsFree({label,prompt,respond,disabled,notice,initialClip,hidd
   const paused=phase==='Paused',done=phase==='Finished'
   return <div className="hands">
     {!hidden&&<><button type="button" className="voiceStart" disabled={disabled} onClick={()=>start()}><AudioLines/>{label}</button>
-    <p className="voiceNote">{notice} {t("The mic stays on while the AI speaks. Speak to interrupt, then pause to send your turn to Sarvam.")}</p></>}
+    <p className="voiceNote">{notice} {tr('Speech streams to Sarvam as you talk. Speak to interrupt, then pause to finish.', 'बोलते समय आवाज़ सर्वम को जाती है। बीच में बोलें और जवाब पूरा करने के लिए रुकें।','Bolte waqt audio Sarvam ko jaata hai. Beech mein bolein, phir ruk jaayein.')}</p></>}
     <dialog className="liveVoice" ref={dialog} aria-label={label} onCancel={e=>{e.preventDefault();stop()}} onClose={e=>{e.stopPropagation();release()}}>
       <small><AudioLines/>{t("Hands-free")} · {t(phase)}</small>
       <progress ref={level} max="1" value="0" aria-label="Microphone level"/>
       <div className="voiceText" aria-live="polite">
-        {heard&&<p><strong>{t("You")}</strong> {heard}</p>}
+        {heard&&<p ref={node=>{if(node&&phase==='Hearing you')node.parentElement.scrollTop=node.offsetHeight}}><strong>{t("You")}</strong> {heard}</p>}
         <p>{message}</p>
       </div>
       {error&&<p role="alert">{t(error)}</p>}
-      {!done&&<p className="voiceNote">{t("Speak anytime to interrupt. Say “repeat”, “pause” or “stop”. Up to 25 seconds per turn.")}</p>}
+      {!done&&<p className="voiceNote">{tr('Say “repeat”, “pause” or “stop”.','“दोहराओ”, “रुको” या “बंद करो” कहें।','“Dobara bolo”, “ruko” ya “band karo” bolein.') + (initialClip?' · 5 min':' · 60 s')}</p>}
       <div className="actions">
         {!done&&(paused?<button type="button" className="green" onClick={()=>start(true)}><Play/>{t("Resume")}</button>:
           <button type="button" className="green" onClick={pause}><Pause/>{t("Pause")}</button>)}

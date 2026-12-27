@@ -1,7 +1,9 @@
+import {stopSpeech} from './Narration'
 import {t,tr,locale,languageHeaders,stepLabel,Language} from './language'
 import React,{useEffect,useState} from 'react'
 import {BookOpen,Mic,Flower,ArrowRight,Eye,EyeOff} from 'lucide-react'
 import {api} from './api'
+import Recovery from './Recovery'
 
 export default function AccountGate({children}){
   const [user,setUser]=useState(null)
@@ -34,7 +36,7 @@ export default function AccountGate({children}){
   async function logout(){
     try{
       await api('/auth/logout','POST')
-      window.speechSynthesis?.cancel()
+      stopSpeech()
       setUser(null);register(false);report('')
       localStorage.setItem('andaaza-account',Date.now())
     }catch(e){alert(e.message)}
@@ -67,6 +69,7 @@ export default function AccountGate({children}){
         {error&&<p role="alert">{t(error)}</p>}
         <button disabled={busy} className="green">{busy?t("Please wait…"):signup?t("Create account"):t("Log in")}<ArrowRight/></button>
       </form>
+      {!signup&&<Recovery reset/>}
       <div className="switch">{signup?t("Already have an account?"):t("New to Andaaza?")}
        <button disabled={busy} onClick={()=>{register(!signup);report('');reveal(false)}}>{signup?t("Log in"):t("Sign up")}</button>
       </div>
