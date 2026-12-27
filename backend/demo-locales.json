@@ -1,0 +1,346 @@
+{
+  "hi": {
+    "The art of bhunao": {
+      "category": "Cooking",
+      "title": "मसाला भूनने की कला",
+      "teacher": "Kamla Devi",
+      "description": "उस पल का इंतज़ार करें जब तेल अलग होने लगे और मसालों से पता चले कि वे तैयार हैं।",
+      "steps": [
+        "मध्यम आँच पर तेल में कटे हुए प्याज़ को नरम करें। जब किनारे सुनहरे हो जाएँ, तो टमाटर और पिसे हुए मसाले मिलाएँ।",
+        "अक्सर बर्तन के तले को खुरचें। जैसे-जैसे पानी भाप बनकर उड़ता है, उबलने की आवाज़ धीमी होकर हल्की सिज़ल में बदल जाती है। अगर यह चिपकने लगे, तो एक चम्मच पानी डाल दें।",
+        "किनारों पर तेल की चमकदार परत देखें और भुने मसाले की खुशबू पर ध्यान दें। दोनों निशानियाँ मिलें तो अगली सामग्री डालें।"
+      ],
+      "cues": {
+        "smell": "कच्ची महक की जगह भुनी हुई खुशबू ले लेती है।",
+        "sight": "किनारों पर तेल की चमकदार परत दिखाई देती है।",
+        "sound": "उबलने की आवाज़ शांत होकर हल्की सिज़ल में बदल जाती है।"
+      },
+      "practice": {
+        "situation": "किनारों पर तेल दिख रहा है, लेकिन मसाले की कच्ची महक अभी भी आ रही है। आप क्या करेंगे?",
+        "correct": "हिलाते रहें और भुनी हुई खुशबू का इंतज़ार करें।",
+        "alternative": "अब अगली सामग्री डालें।",
+        "explanation": "मैं दोनों निशानियों का इंतज़ार करती हूँ। किनारे पर तेल दिखने के बाद भी मसाला चलाती हूँ जब तक कच्ची महक की जगह भुनी हुई खुशबू न आ जाए।"
+      }
+    },
+    "Centering clay on the wheel": {
+      "category": "Pottery",
+      "title": "चाक पर मिट्टी को बीच में जमाना",
+      "teacher": "Mohan Lal",
+      "description": "जब मिट्टी संतुलित हो, तो उसे महसूस करना सीखें।",
+      "steps": [
+        "गूँधी हुई मिट्टी का गोला चाक के बीच में दबाकर जमाएँ। हथेलियाँ गीली करें।",
+        "अपनी कोहनियों को अपनी जांघों से टिकाएं। जैसे-जैसे चाक घूमता है, एक हथेली से अंदर की ओर और दूसरी से नीचे की ओर दबाएं।",
+        "दबाव को धीरे-धीरे कम करें। यदि आपकी हथेलियां हिलने के बजाय स्थिर रहती हैं, तो मिट्टी सेंटर हो गई है।"
+      ],
+      "cues": {
+        "touch": "हथेलियां हिलने के बजाय स्थिर रहती हैं।"
+      },
+      "practice": {
+        "situation": "आपके हाथ हर चक्कर पर अभी भी हिल रहे हैं। क्या मिट्टी तैयार है?",
+        "correct": "कोहनियों को टिकाए रखकर सेंटर करना जारी रखें।",
+        "alternative": "बर्तन को आकार देना शुरू करें।",
+        "explanation": "मैं धीरे-धीरे दबाव कम करता हूं। यदि मेरी हथेलियां हिलती हैं, तो मिट्टी को अभी भी सेंटर करने की आवश्यकता है।"
+      }
+    },
+    "Growing tulsi at home": {
+      "category": "Gardening",
+      "title": "घर पर तुलसी उगाना",
+      "teacher": "Meera Shah",
+      "description": "एक छोटे तुलसी के पौधे को अच्छी शुरुआत दें।",
+      "steps": [
+        "पानी निकलने के छेद वाला गमला चुनें। इसे ढीले ढंग से पॉटिंग मिक्स से भरें और जड़ के आकार का एक छेद बनाएं।",
+        "पौधे को उसकी मूल गहराई पर रखें। हल्के हाथों से मिट्टी को दबाएं और तब तक पानी दें जब तक नीचे से बूंदें न निकलें।",
+        "इसे सुबह की धूप दें। अपनी उंगली से मिट्टी के ऊपरी एक इंच हिस्से को जांचें और जब यह सूखा लगे तब पानी दें।"
+      ],
+      "cues": {
+        "touch": "मिट्टी का ऊपरी एक इंच हिस्सा सूखा महसूस होता है।",
+        "sight": "पानी निकलने के छेदों से पानी टपक रहा है।"
+      },
+      "practice": {
+        "situation": "मिट्टी अभी भी एक इंच नीचे नम महसूस हो रही है। क्या अब आपको पानी देना चाहिए?",
+        "correct": "इंतजार करें और बाद में मिट्टी को फिर से जांचें।",
+        "alternative": "इसे अभी पानी दें।",
+        "explanation": "मैं अपनी उंगली से मिट्टी के पहले एक इंच हिस्से को जांचता हूँ। अगर यह अभी भी नम लगे, तो मैं इंतजार करता हूँ।"
+      }
+    },
+    "Your first chain stitch": {
+      "category": "Embroidery",
+      "title": "आपका पहला चेन स्टिच",
+      "teacher": "Asha Bano",
+      "description": "एक बार में एक लूप बनाकर फूल की पंखुड़ी बनाएं।",
+      "steps": [
+        "हूप में कॉटन को तब तक खींचें जब तक वह चिकना न हो जाए। धागे वाली सुई को अपनी पंखुड़ी के आधार पर ऊपर लाएं।",
+        "सुई को उस बिंदु के बगल में डालें। इसे धागे के लूप को सुई के नीचे रखते हुए पंखुड़ी के सिरे पर ऊपर लाएं।",
+        "धागा इतना ही खींचें कि फंदा सपाट हो जाए। कपड़े में सिलवट डाले बिना फंदे के सिरे पर छोटा टाँका लगाएँ।"
+      ],
+      "cues": {
+        "sight": "लूप बिना चुटकी लिए सपाट रहता है।",
+        "touch": "हूप में कपड़ा कसा हुआ महसूस होता है।"
+      },
+      "practice": {
+        "situation": "धागा खिंचने से कपड़े पर सिलवट पड़ रही है। क्या करेंगे?",
+        "correct": "धागे को तब तक ढीला करें जब तक लूप सपाट न हो जाए।",
+        "alternative": "धागे को और कसकर खींचें।",
+        "explanation": "मैं पहले फंदा सपाट होने देती हूँ। ज़्यादा खींचने से कपड़े पर सिलवट पड़ जाएगी।"
+      }
+    }
+  },
+  "hinglish": {
+    "The art of bhunao": {
+      "category": "Cooking",
+      "title": "Masala bhunne ki kala",
+      "teacher": "Kamla Devi",
+      "description": "Us pal ka dhyan rakhein jab tel alag hone lage aur masale aapko batayein ki ve taiyaar hain.",
+      "steps": [
+        "Medium heat par tel mein kate hue pyaaz ko naram karein. Jab kinare sunhare ho jayein, toh tamatar aur peese hue masale daal dein.",
+        "Neeche ki taraf baar-baar khurchein. Jaise-jaise paani bhaap bankar udega, bulbule bajne ki awaaz dheemi hokar halki sizzle mein badal jayegi. Agar yeh chipke, toh ek chammach paani daal dein.",
+        "Edges par tel ki chamak aur bhune masale ki khushboo par dhyaan dein. Dono signs milne par agla ingredient daalein."
+      ],
+      "cues": {
+        "smell": "Kacchi mahak bhuni hui mahak mein badal jaati hai.",
+        "sight": "Kinaron par tel ki ek chamakdar parat dikhayi deti hai.",
+        "sound": "Bulbule shaant hokar ek halki sizzle mein badal jaate hain."
+      },
+      "practice": {
+        "situation": "Kinaron par tel dikh raha hai, lekin masale ki kacchi mahak abhi bhi aa rahi hai. Aap kya karenge?",
+        "correct": "Lagataar chalate rahein aur bhuni hui mahak ka intezaar karein.",
+        "alternative": "Ab agla ingredient daal dein.",
+        "explanation": "Main dono sanketon ka intezaar karta hoon. Jab kinaron par tel dikhta hai, tab bhi main tab tak chalata rehta hoon jab tak kacchi mahak bhuni hui mahak mein na badal jaye."
+      }
+    },
+    "Centering clay on the wheel": {
+      "category": "Pottery",
+      "title": "Wheel par clay ko center karna",
+      "teacher": "Mohan Lal",
+      "description": "Seekho ki clay kab balance mein hai.",
+      "steps": [
+        "Wedge kiye hue clay ki ek ball ko wheel ke beech mein mazbooti se dabao. Apni hatheliyon ko geela karo.",
+        "Apne elbows ko apni thighs ke sahare tika lo. Jaise hi wheel ghoome, ek hatheli se andar ki taraf aur doosri se neeche ki taraf dabao.",
+        "Dheere-dheere pressure kam karo. Agar aapki hatheliyan rock karne ke bajaye sthir rehti hain, toh clay center ho gaya hai."
+      ],
+      "cues": {
+        "touch": "Hatheliyan rock karne ke bajaye sthir rehti hain."
+      },
+      "practice": {
+        "situation": "Aapke haath abhi bhi har turn par rock karte hain. Kya clay taiyaar hai?",
+        "correct": "Tike hue elbows ke saath center karna jaari rakho.",
+        "alternative": "Bartan ko shape dena shuru karo.",
+        "explanation": "Main dheere-dheere pressure kam karta hoon. Agar meri hatheliyan rock karti hain, toh clay ko abhi bhi centering ki zaroorat hai."
+      }
+    },
+    "Growing tulsi at home": {
+      "category": "Gardening",
+      "title": "Ghar par tulsi ugana",
+      "teacher": "Meera Shah",
+      "description": "Tulsi ke chhote paudhe ko ek acchi shuruat dein.",
+      "steps": [
+        "Ek aisa gamla chune jisme paani nikalne ke liye chhed hon. Isme potting mix ko halka sa bharein aur root ball ke size ka ek chhed banayein.",
+        "Seedling ko uski original gehrai par set karein. Halka sa dabaayein aur tab tak paani dein jab tak neeche se boondein na nikalne lagein.",
+        "Ise subah ki dhoop dein. Apni ungli se mitti ke upar ke ek inch hisse ko check karein aur jab yeh sookha lage toh paani dein."
+      ],
+      "cues": {
+        "touch": "Mitti ka upar ka ek inch hissa sookha lag raha hai.",
+        "sight": "Paani drainage holes se tapak raha hai."
+      },
+      "practice": {
+        "situation": "Mitti abhi bhi ek inch neeche tak geehli lag rahi hai. Kya abhi paani dena chahiye?",
+        "correct": "Intezaar karein aur baad mein mitti ko phir se check karein.",
+        "alternative": "Abhi ise paani dein.",
+        "explanation": "Main apni ungli se mitti ke pehle ek inch hisse ko check karta hoon. Agar yeh abhi bhi geehli lagti hai, toh main intezaar karta hoon."
+      }
+    },
+    "Your first chain stitch": {
+      "category": "Embroidery",
+      "title": "Aapka pehla chain stitch",
+      "teacher": "Asha Bano",
+      "description": "Ek baar mein ek loop se phool ki pankhudi banayein.",
+      "steps": [
+        "Hoop mein cotton ko tab tak tight karein jab tak wo smooth na ho jaye. Apni pankhudi ke base par ek dhaga chadhi needle ko upar laayein.",
+        "Needle ko us point ke side mein daalein. Isse pankhudi ke tip par upar laayein, jahan thread needle ke neeche loop ho.",
+        "Tab tak kheenchein jab tak loop flat na ho jaye. Fabric ko pinch kiye bina isse anchor karne ke liye tip ke upar ek chhota sa stitch banayein."
+      ],
+      "cues": {
+        "sight": "Loop bina pinch kiye flat rehta hai.",
+        "touch": "Hoop mein fabric tight feel hota hai."
+      },
+      "practice": {
+        "situation": "Thread fabric ko pinch kar raha hai. Aapko kya karna chahiye?",
+        "correct": "Thread ko tab tak dheela karein jab tak loop flat na ho jaye.",
+        "alternative": "Thread ko aur tight kheenchein.",
+        "explanation": "Maine tip ko anchor karne se pehle loop ko flat rehne diya. Isse aur tight karne par fabric pinch ho jayega."
+      }
+    }
+  },
+  "ta": {
+    "The art of bhunao": {
+      "category": "Cooking",
+      "title": "மசாலா வதக்கும் கலை",
+      "teacher": "Kamla Devi",
+      "description": "எண்ணெய் பிரிந்து வரும் தருணத்தையும், மசாலாக்கள் தயாராகிவிட்டன என்பதை உணர்த்தும் தருணத்தையும் கவனியுங்கள்.",
+      "steps": [
+        "நறுக்கிய வெங்காயத்தை மிதமான தீயில் எண்ணெயில் மென்மையாகும் வரை வதக்கவும். ஓரங்கள் பொன்னிறமாக மாறும்போது, தக்காளிகள் மற்றும் அரைத்த மசாலாக்களைச் சேர்த்துக் கிளறவும்.",
+        "அடிக்கடி அடியைக் கிளறி விடவும். நீர் ஆவியாகும்போது, கொதிப்பது அமைதியான சத்தமாக மாறும். அது ஒட்டிக்கொண்டால், ஒரு ஸ்பூன் தண்ணீர் சேர்க்கவும்.",
+        "எண்ணெய் பளபளப்பான விளிம்பாகவும், வட்டமான, வறுத்த நறுமணமாகவும் வருவதைப் பார்க்கவும். அடுத்த பொருளைச் சேர்க்க இதுவே சரியான நேரம்."
+      ],
+      "cues": {
+        "smell": "பச்சை வாசனை மாறி, வறுத்த வாசனை வரும்.",
+        "sight": "விளிம்புகளில் எண்ணெய் பளபளப்பாகத் தெரியும்.",
+        "sound": "கொதிப்பது குறைந்து, மிதமான சத்தம் கேட்கும்."
+      },
+      "practice": {
+        "situation": "விளிம்புகளில் எண்ணெய் தெரிகிறது, ஆனால் மசாலா இன்னும் பச்சை வாசனையுடன் இருக்கிறது. நீங்கள் என்ன செய்வீர்கள்?",
+        "correct": "தொடர்ந்து கிளறிவிட்டு, வறுத்த வாசனை வரும் வரை காத்திருக்கவும்.",
+        "alternative": "அடுத்த பொருளை இப்போது சேர்க்கவும்.",
+        "explanation": "நான் இரண்டு அறிகுறிகளுக்காகக் காத்திருக்கிறேன். விளிம்புகளில் எண்ணெய் பார்த்தாலும், பச்சை வாசனை வறுத்த வாசனைக்கு மாறும் வரை தொடர்ந்து கிளறுவேன்."
+      }
+    },
+    "Centering clay on the wheel": {
+      "category": "Pottery",
+      "title": "சக்கரத்தில் களிமண்ணை மையப்படுத்துதல்",
+      "teacher": "Mohan Lal",
+      "description": "களிமண் சமநிலையில் இருக்கும்போது அதை உணரக் கற்றுக்கொள்ளுங்கள்.",
+      "steps": [
+        "தயார் செய்யப்பட்ட களிமண் உருண்டையை சக்கரத்தின் நடுவில் உறுதியாக அழுத்தவும். உங்கள் உள்ளங்கைகளை நனைக்கவும்.",
+        "உங்கள் முழங்கைகளை தொடைகளில் சாய்த்து வைக்கவும். சக்கரம் சுழலும்போது, ஒரு உள்ளங்கையால் உள்நோக்கியும் மற்றொன்றால் கீழ்நோக்கியும் அழுத்தவும்.",
+        "அழுத்தத்தை மெதுவாகக் குறைக்கவும். உங்கள் உள்ளங்கைகள் ஆட்டாமல் நிலையாக இருந்தால், களிமண் மையப்படுத்தப்பட்டுள்ளது என்று அர்த்தம்."
+      ],
+      "cues": {
+        "touch": "உள்ளங்கைகள் ஆடாமல் நிலையாக இருக்கும்."
+      },
+      "practice": {
+        "situation": "ஒவ்வொரு திருப்பத்திலும் உங்கள் கைகள் இன்னும் ஆடுகின்றன. களிமண் தயாராகிவிட்டதா?",
+        "correct": "முழங்கைகளை உறுதியாக வைத்துக்கொண்டு மையப்படுத்துவதைத் தொடரவும்.",
+        "alternative": "மண்பானைக்கு வடிவம் கொடுக்கத் தொடங்குங்கள்.",
+        "explanation": "நான் மெதுவாகக் கைகளை விடுகிறேன். என் உள்ளங்கைகள் ஆடினால், களிமண்ணுக்கு இன்னும் மையப்படுத்துதல் தேவைப்படுகிறது."
+      }
+    },
+    "Growing tulsi at home": {
+      "category": "Gardening",
+      "title": "வீட்டில் துளசி வளர்ப்பது",
+      "teacher": "Meera Shah",
+      "description": "ஒரு இளம் துளசி செடிக்கு நல்ல தொடக்கத்தைக் கொடுங்கள்.",
+      "steps": [
+        "தண்ணீர் வெளியேறும் துளைகள் உள்ள ஒரு தொட்டியைத் தேர்ந்தெடுக்கவும். அதில் தொட்டு மண்ணை தளர்வாக நிரப்பி, வேர் பந்து அளவுக்கு ஒரு குழியை உருவாக்கவும்.",
+        "நாற்றை அதன் பழைய ஆழத்திலேயே வைக்கவும். மெதுவாக அழுத்தி, அடியில் சொட்டுகள் வரும் வரை தண்ணீர் ஊற்றவும்.",
+        "காலை வெயிலில் வைக்கவும். உங்கள் விரலால் மண்ணின் மேல் ஒரு அங்குலத்தை தொட்டுப் பார்த்து, காய்ந்திருந்தால் தண்ணீர் ஊற்றவும்."
+      ],
+      "cues": {
+        "touch": "தொட்டுப் பார்த்தால் மேலே ஒரு அங்குல ஆழத்திற்கு மண் உலர்ந்திருக்கும்.",
+        "sight": "தண்ணீர் வெளியேறும் துளைகளிலிருந்து தண்ணீர் சொட்டும்."
+      },
+      "practice": {
+        "situation": "மண் இன்னும் ஒரு அங்குலம் கீழே ஈரப்பதமாக இருக்கிறது. இப்போது தண்ணீர் ஊற்ற வேண்டுமா?",
+        "correct": "காத்திருந்து, பிறகு மீண்டும் மண்ணைச் சரிபார்க்கவும்.",
+        "alternative": "இப்போது தண்ணீர் ஊற்றவும்.",
+        "explanation": "என் விரலால் மண்ணின் முதல் அங்குலத்தைச் சரிபார்க்கிறேன். அது இன்னும் ஈரப்பதமாக இருந்தால், காத்திருப்பேன்."
+      }
+    },
+    "Your first chain stitch": {
+      "category": "Embroidery",
+      "title": "உங்கள் முதல் சங்கிலித் தையல்",
+      "teacher": "Asha Bano",
+      "description": "ஒரு பூவின் இதழை ஒவ்வொரு வளையமாக உருவாக்குங்கள்.",
+      "steps": [
+        "ஒரு வளையத்தில் பருத்தியை இறுக்கமாக இழுத்து மென்மையாக்கவும். உங்கள் இதழின் அடிப்பகுதியில் நூலுடன் கூடிய ஊசியை மேலே கொண்டு வாருங்கள்.",
+        "அந்தப் புள்ளிக்கு அருகில் ஊசியைச் செருகவும். நூலை ஊசியின் கீழ் சுருட்டி, இதழின் நுனியில் அதை மேலே கொண்டு வாருங்கள்.",
+        "வளையம் தட்டையாக இருக்கும் வரை இழுக்கவும். துணியை அழுத்தாமல் பாதுகாப்பாகப் பொருத்த, நுனியின் மேல் ஒரு சிறிய தையல் போடவும்."
+      ],
+      "cues": {
+        "sight": "வளையம் துணியை அழுத்தாமல் தட்டையாக இருக்கும்.",
+        "touch": "வளையத்தில் துணி இறுக்கமாக இருக்கும்."
+      },
+      "practice": {
+        "situation": "நூல் துணியை அழுத்துகிறது. நீங்கள் என்ன செய்ய வேண்டும்?",
+        "correct": "வளையம் தட்டையாக இருக்கும் வரை நூலைத் தளர்த்தவும்.",
+        "alternative": "நூலை இன்னும் இறுக்கமாக இழுங்கள்.",
+        "explanation": "நான் நுனியைப் பாதுகாப்பதற்கு முன் அந்த வளையத்தை தட்டையாக இருக்க விட்டேன். அதை இன்னும் இறுக்கினால் துணியை அழுத்திவிடும்."
+      }
+    }
+  },
+  "bn": {
+    "The art of bhunao": {
+      "category": "Cooking",
+      "title": "মশলা কষানোর কৌশল",
+      "teacher": "Kamla Devi",
+      "description": "যে মুহূর্তে তেল আলাদা হয়ে যাবে এবং মশলাগুলো আপনাকে জানিয়ে দেবে যে সেগুলো প্রস্তুত, সেদিকে খেয়াল রাখুন।",
+      "steps": [
+        "মাঝারি আঁচে তেলে কাটা পেঁয়াজ নরম করুন। যখন ধারগুলো সোনালি হয়ে যাবে, তখন টমেটো এবং গুঁড়ো মশলা দিয়ে নাড়ুন।",
+        "ঘন ঘন পাত্রের তলদেশ চেঁছে নিন। জল শুকিয়ে যাওয়ার সাথে সাথে, ফোটানো শব্দটি একটি শান্ত হিসহিসানিতে পরিণত হয়। যদি লেগে যায়, এক চামচ জল দিন।",
+        "তেলের একটি চকচকে আস্তরণ এবং একটি গোলাকার, ভাজা সুবাস খুঁজুন। পরের উপাদানটি যোগ করার এটাই আপনার সংকেত।"
+      ],
+      "cues": {
+        "smell": "কাঁচা গন্ধটি চলে গিয়ে একটি ভাজা গন্ধ তৈরি হয়।",
+        "sight": "প্রান্তে তেলের একটি চকচকে আস্তরণ দেখা যায়।",
+        "sound": "বুদবুদ করার শব্দ কমে গিয়ে একটি শান্ত ছ্যাঁত ছ্যাঁত শব্দ হয়।"
+      },
+      "practice": {
+        "situation": "প্রান্তে তেল দেখা যাচ্ছে, কিন্তু মশলাটিতে এখনও কাঁচা গন্ধ রয়ে গেছে। আপনি কী করবেন?",
+        "correct": "নাড়তে থাকুন এবং ভাজা গন্ধের জন্য অপেক্ষা করুন।",
+        "alternative": "এখন পরবর্তী উপকরণটি যোগ করুন।",
+        "explanation": "আমি উভয় লক্ষণের জন্য অপেক্ষা করি। প্রান্তে তেল দেখতে পেলেও, কাঁচা গন্ধ ভাজা গন্ধে পরিণত না হওয়া পর্যন্ত আমি নাড়তে থাকি।"
+      }
+    },
+    "Centering clay on the wheel": {
+      "category": "Pottery",
+      "title": "চাকার ওপর মাটির কেন্দ্র নির্ধারণ",
+      "teacher": "Mohan Lal",
+      "description": "মাটি কখন ভারসাম্যপূর্ণ হবে তা অনুভব করতে শিখুন।",
+      "steps": [
+        "চাকার মাঝখানে ওয়েজ করা মাটির একটি বল শক্ত করে চাপ দিন। আপনার হাতের তালু ভিজিয়ে নিন।",
+        "আপনার কনুইগুলো উরুর সাথে ঠেকিয়ে রাখুন। চাকা ঘোরার সময়, এক হাতের তালু দিয়ে ভেতরের দিকে এবং অন্যটি দিয়ে নিচের দিকে চাপ দিন।",
+        "ধীরে ধীরে চাপ কমান। আপনার হাতের তালু দুলানোর বদলে স্থির থাকলে, মাটি কেন্দ্রস্থলে আছে।"
+      ],
+      "cues": {
+        "touch": "হাতের তালু না দুলে স্থির থাকে।"
+      },
+      "practice": {
+        "situation": "প্রতিবার ঘোরানোর সময় আপনার হাত এখনও কাঁপে। মাটি কি প্রস্তুত?",
+        "correct": "কনুই শক্ত করে রেখে কেন্দ্র বরাবর মাটি সাজাতে থাকুন।",
+        "alternative": "পাত্রটির আকার দেওয়া শুরু করুন।",
+        "explanation": "আমি ধীরে ধীরে চাপ কমাই। যদি আমার হাততল কাঁপে, তবে মাটির আরও কেন্দ্র নির্ধারণ প্রয়োজন।"
+      }
+    },
+    "Growing tulsi at home": {
+      "category": "Gardening",
+      "title": "বাড়িতে তুলসী গাছ লাগানো",
+      "teacher": "Meera Shah",
+      "description": "একটি কচি তুলসী গাছকে ভালোভাবে শুরু করতে দিন।",
+      "steps": [
+        "পানি বের হওয়ার ছিদ্রযুক্ত একটি পাত্র বেছে নিন। এতে পটিং মিক্স হালকা করে পূরণ করুন এবং রুট বলের সমান একটি গর্ত তৈরি করুন।",
+        "চারাটিকে তার আসল গভীরতায় বসান। হালকাভাবে চেপে ধরুন এবং নিচের দিক দিয়ে ফোঁটা বের হওয়া পর্যন্ত পানি দিন।",
+        "একে সকালের রোদ দিন। আঙুল দিয়ে মাটির উপরের এক ইঞ্চি অংশ পরীক্ষা করুন এবং শুকনো মনে হলে পানি দিন।"
+      ],
+      "cues": {
+        "touch": "মাটির উপরের এক ইঞ্চি অংশ শুকনো মনে হয়।",
+        "sight": "পানি বের হওয়ার ছিদ্র দিয়ে পানি ঝরে।"
+      },
+      "practice": {
+        "situation": "মাটি এখনও এক ইঞ্চি নিচে ভেজা মনে হচ্ছে। এখন কি পানি দেবেন?",
+        "correct": "অপেক্ষা করুন এবং পরে আবার মাটি পরীক্ষা করুন।",
+        "alternative": "এখনই পানি দিন।",
+        "explanation": "আমি আঙুল দিয়ে মাটির প্রথম এক ইঞ্চি অংশ পরীক্ষা করি। যদি এখনও ভেজা মনে হয়, তবে আমি অপেক্ষা করি।"
+      }
+    },
+    "Your first chain stitch": {
+      "category": "Embroidery",
+      "title": "আপনার প্রথম চেইন স্টিচ",
+      "teacher": "Asha Bano",
+      "description": "একবারে একটি লুপ করে ফুলের পাপড়ি তৈরি করুন।",
+      "steps": [
+        "একটি হুপে সুতির কাপড় টানটান করে মসৃণ করুন। আপনার পাপড়ির গোড়ায় সুতো পরা সুচটি তুলে আনুন।",
+        "সেই বিন্দুর পাশে সুচটি প্রবেশ করান। সুতোর লুপটি সুচের নিচে রেখে পাপড়ির ডগায় এটিকে তুলে আনুন।",
+        "লুপটি সমতল না হওয়া পর্যন্ত টানুন। কাপড়ে চাপ না দিয়েই এটিকে আটকে রাখার জন্য ডগার ওপর একটি ছোট্ট সেলাই দিন।"
+      ],
+      "cues": {
+        "sight": "লুপটি চাপ না দিয়েই সমতলভাবে থাকে।",
+        "touch": "হুপের মধ্যে কাপড়টি টানটান মনে হয়।"
+      },
+      "practice": {
+        "situation": "সুতোটি কাপড়কে চেপে ধরছে। আপনি কী করবেন?",
+        "correct": "সুতোটি আলগা করুন যতক্ষণ না লুপটি সমতলভাবে থাকে।",
+        "alternative": "সুতোটা আরও শক্ত করে টানো।",
+        "explanation": "আমি ডগাটা আটকে দেওয়ার আগে লুপটা সমান করে রেখেছিলাম। এটাকে আরও টানটান করলে কাপড়টা চেপে যাবে।"
+      }
+    }
+  }
+}
