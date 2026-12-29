@@ -97,7 +97,7 @@ article{min-width:0}
 .pass{position:relative}
 .pass input{margin:0;padding-right:48px}
 .pass button{position:absolute;right:10px;top:10px}
-.roles,.switch,.signs>div{display:flex;gap:10px;justify-content:center;align-items:center}
+.roles,.switch{display:flex;gap:10px;justify-content:center;align-items:center}
 .roles button{flex:1;padding:14px;justify-content:center;border:1px solid #cfcec4;border-radius:12px}
 .roles button[aria-pressed=true]{background:#e2ede1;box-shadow:inset 0 0 0 1px #174b40;border-color:#174b40}
 .entrance .hint,.entrance [role=alert]{margin:10px 0;font-size:14px}
@@ -110,12 +110,6 @@ article{min-width:0}
 dialog{width:min(94%,580px);max-height:90svh;overscroll-behavior:contain}
 body:has(dialog[open]){overflow:hidden}
 .signs,.practice,.discussion,.inbox form{margin-top:22px;padding:20px 0 0;border-top:1px solid #dedacf}
-.signs>div{margin:16px 0 8px;gap:7px}
-.signs button,.choice{border-radius:12px;background:#fffefa;flex:1;flex-direction:column;padding:11px;text-transform:capitalize}
-.signs button:enabled{color:#7e4306;background:#ffe4af}
-.signs button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #aa5924}
-.signs button:disabled{opacity:.38;cursor:default}
-.signs button svg{width:23px;height:23px}
 .signs p,.practice p,.discussion p{font-size:16px;margin:12px 0}
 .choice{width:100%;text-align:left;margin:10px 0;border:1px solid #d8d6cd;align-items:start;text-transform:none}
 .choice[aria-pressed=true]{border-color:#174b40;background:#e8eee3}
@@ -137,7 +131,6 @@ summary{cursor:pointer}
 .bar strong{font-size:20px;gap:2px}
 .bar .green{font-size:12px;gap:4px;padding:10px}
 .bar{gap:3px}
-.signs button{min-width:0;padding:9px 3px}
 dialog{padding:44px 18px 26px}
 }
 .conversation{background:#edf3eb;border:1px solid #d3e1d2;border-radius:18px;margin:22px 0;padding:18px;overflow-wrap:anywhere}
@@ -248,3 +241,28 @@ dialog.recovery,.bar dialog.recovery{width:min(420px,92vw);padding:28px;max-heig
 .pathway button>span:last-child{font-size:13px;flex:none}
 .pathway summary{cursor:pointer;color:#406055}
 .pathway details[open] summary{margin-bottom:12px}
+.choice{border-radius:12px;background:#fffefa;flex-direction:column;padding:11px}
+.signs h3{margin:8px 0 12px;font:600 22px Fraunces,Georgia;letter-spacing:-.02em}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:14px}
+.stages button{justify-content:center;min-height:46px;padding:8px 4px;border:1px solid #cfd8cf;border-radius:12px;background:#fffefa}
+.stages button[aria-pressed=true]{background:#174b40;border-color:#174b40;color:#fff;font-weight:700}
+.sign{display:grid;grid-template-columns:52px minmax(0,1fr) 20px;gap:13px;align-items:center;width:100%;margin-top:9px;padding:11px;text-align:left;font-size:17px;line-height:1.4;border:2px solid #e6e0d2;border-radius:14px;background:#fffefa;transition:background .3s,border-color .3s,box-shadow .3s}
+.sign small{font-size:11px;letter-spacing:1px;margin-bottom:2px}
+.sign>svg{color:#7e4306}
+.tile{display:flex;align-items:center;justify-content:center;height:46px;border-radius:10px;background:#f6ead3;color:#7e4306;transition:background .5s}
+.tile svg{width:23px;height:23px}
+.bars{display:flex;align-items:center;gap:3px}
+.bars i{width:4px;border-radius:2px;background:currentColor;transition:height .4s}
+.signs .glowing{scroll-margin:170px 0 90px}
+.sign.heard{background:#fff3d9;border-color:#dfb978}
+.sign.glowing{background:#ffe4af;border-color:#aa5924;box-shadow:0 0 0 4px #f6cf86}
+.meaning{margin:14px 0;padding:8px;border-radius:14px;background:#fbead0;color:#5c3003}
+.meaning.ready{background:#dcebdc;color:#123f34}
+.signs .meaning p{margin:0;padding:7px 9px;border-radius:9px;transition:background .3s,box-shadow .3s}
+.meaning .act{display:flex;align-items:center;gap:8px;font-weight:700}
+.meaning .act svg{width:18px;height:18px;flex:none}
+.meaning .glowing{background:#fffaf1;box-shadow:0 0 0 3px #d99a3d}
+.meaning.ready .glowing{box-shadow:0 0 0 3px #3f8a6c}
+.solo .narrateActions,.solo .narrate>p[aria-live]{display:none}
+.narrationPlayer.speaking{position:sticky;top:-20px;z-index:1}
+@media(prefers-reduced-motion:reduce){.sign,.tile,.bars i,.meaning p{transition:none!important}}

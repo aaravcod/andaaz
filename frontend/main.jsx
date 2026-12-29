@@ -10,7 +10,7 @@ import './style.css'
 import {api, audioPath, categories, library} from './api'
 import Studio from './Studio'
 import {Knowledge,Evidence} from './Knowledge'
-import {OriginalClip} from './VoiceClips'
+import {OriginalClip,OriginalRecording} from './VoiceClips'
 
 import AccountGate from './AccountGate'
 import Admin from './Admin'
@@ -156,7 +156,7 @@ function App({user,logout}){
      }}>{t(loading?'Translating…':'Translate lesson')}</button>}
      {translation&&<button onClick={()=>{stopSpeech();translate(null)}}>{t('Translated by Sarvam')} · {t('Original')}</button>}
      <LessonNarration item={l}/>
-     {l.recording_id&&<>{t("Hear")} {l.teacher}<audio controls src={audioPath(l.recording_id)}/></>}
+     {l.recording_id&&<>{t("Hear")} {l.teacher}<OriginalRecording item={l} src={audioPath(l.recording_id)}/></>}
      <p>{n===3?l.description||t("You’ve completed all three steps."):l.steps[n]}</p>
      {n<3&&<Evidence source={l.trace?.['steps.'+n]} id={l.recording_id}/>}
      {n<3&&<OriginalClip item={l} field={'steps.'+n}/>}

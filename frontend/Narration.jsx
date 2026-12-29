@@ -2,6 +2,19 @@ import React,{useEffect,useRef,useState} from 'react'
 import {Volume2,Pause,Play,Square} from 'lucide-react'
 import {languageHeaders,tr,t} from './language'
 
+// Tells the lesson which sign the voice is speaking, so that sign can glow.
+const spotlights=new Set()
+export const spotlight=mark=>spotlights.forEach(show=>show(mark))
+export function useSpotlight(show){
+  const latest=useRef(show)
+  latest.current=show
+  useEffect(()=>{
+    const listener=mark=>latest.current(mark)
+    spotlights.add(listener)
+    return ()=>spotlights.delete(listener)
+  },[])
+}
+
 let active
 let requesting=0
 const microphones=new Set()
@@ -86,11 +99,12 @@ export function ReadAloud({text,lessonId,label=t('Listen with Sarvam'),auto=fals
     const audio=player.current=new Audio()
     controller.signal.addEventListener('abort',()=>{audio.pause();status('')},{once:true})
     report('')
+    spotlight(null)
     try{
       const raw=typeof text==='function'?text():text
-      const lines=[raw].flat().map(line=>line?.trim()).filter(Boolean)
+      const lines=[raw].flat().map(line=>line?.text?line:{text:line?.trim()}).filter(line=>line.text)
       if(!lines.length){report(tr('Add text first.','पहले कुछ लिखें।','Pehle kuch likhein.'));return}
-      for(const [index,line] of lines.entries()){
+      for(const [index,{text:line,mark}] of lines.entries()){
         status('loading')
         show(lines.length>1?(index+1)+' / '+lines.length+' · '+line:'')
         const blob=await speechAudio(line,lessonId,signal)
@@ -98,6 +112,7 @@ export function ReadAloud({text,lessonId,label=t('Listen with Sarvam'),auto=fals
         const url=URL.createObjectURL(blob)
         try{
           status('playing')
+          audio.onplaying=()=>spotlight(mark||null)
           await play(audio,url,signal,speed.current)
           signal.throwIfAborted()
         }finally{URL.revokeObjectURL(url)}
@@ -106,7 +121,7 @@ export function ReadAloud({text,lessonId,label=t('Listen with Sarvam'),auto=fals
       if(!signal.aborted)report(e.name==='NotAllowedError'?tr('Tap to play.','सुनने के लिए दबाएँ।','Sunne ke liye tap karein.'):
         tr('Sarvam audio unavailable. Try again.','सर्वम की आवाज़ उपलब्ध नहीं है। फिर कोशिश करें।','Sarvam audio nahi mila. Phir try karein.'))
     }finally{
-      if(active===controller)active=null
+      if(active===controller){active=null;spotlight(null)}
       if(job.current===controller){job.current=null;status('')}
     }
   }
@@ -119,7 +134,7 @@ export function ReadAloud({text,lessonId,label=t('Listen with Sarvam'),auto=fals
     }else start()
   }
   const paused=phase==='paused',playing=phase==='playing'
-  return <div className={'narrate'+(full?' narrationPlayer':'')}>
+  return <div className={'narrate'+(full?' narrationPlayer':'')+(full&&phase?' speaking':'')}>
     {full&&<small>{tr('AI narration','एआई वाचन','AI narration')} · Bulbul</small>}
     <div className="narrateActions">
       <button type="button" className="read" onClick={toggle} disabled={phase==='loading'}>
@@ -137,11 +152,20 @@ export function ReadAloud({text,lessonId,label=t('Listen with Sarvam'),auto=fals
   </div>
 }
 
+// Each sign is its own line, marked with the row that should glow while it plays.
+export function signLines(item){
+  if(!item.stages)return Object.entries(item.cues||{}).map(([point,text])=>({text,mark:{lesson:item.id,point}}))
+  return item.stages.steps.flatMap((step,stage)=>[...Object.entries(step.signs),['means',step.means],['act',step.act]]
+    .map(([point,text])=>({text,mark:{lesson:item.id,stage,point}})))
+}
+
 export function LessonNarration({item}){
-  const lines=[item.title,item.description,...item.steps,...Object.values(item.cues||{}),
-    ...Object.values(item.knowledge||{}).flat(),item.follow_up,item.answer,
-    ...(item.interview||[]).flatMap(turn=>[turn.question,turn.answer])]
-  return <ReadAloud full lessonId={item.id} text={[...new Set(lines.filter(Boolean))]}
+  const signs=signLines(item)
+  const plain=lines=>[...new Set(lines.filter(Boolean))].filter(line=>!signs.some(sign=>sign.text===line))
+  const before=plain([item.title,item.description,...item.steps])
+  const after=plain([...Object.values(item.knowledge||{}).flat(),item.follow_up,item.answer,
+    ...(item.interview||[]).flatMap(turn=>[turn.question,turn.answer])]).filter(line=>!before.includes(line))
+  return <ReadAloud full lessonId={item.id} text={[...before,...signs,...after]}
     label={tr('Listen to lesson','पूरा पाठ सुनें','Poora lesson sunein')}/>
 }
 
