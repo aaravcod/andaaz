@@ -1,5 +1,7 @@
 # Andaaza
 
+For the hosted app, see [Deploy to Railway](RAILWAY.md).
+
 Double-click Start-Andaaza.cmd on Windows, then visit http://127.0.0.1:8000/.
 Keep the terminal open while using the app. Press Ctrl+C there to stop it.
 The launcher uses Python and the existing frontend build. On a fresh checkout
