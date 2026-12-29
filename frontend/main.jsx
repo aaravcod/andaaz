@@ -2,7 +2,7 @@ import {ReadAloud,LessonNarration,stopSpeech} from './Narration'
 import {t,tr,locale,languageHeaders,stepLabel,Language,SpeechPreference} from './language'
 import React,{useState,useRef,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Bookmark,Compass,BookOpen,Mic,Search,Play,Flower,Clock,X,ArrowRight,Leaf,Spool,CookingPot,Amphora,LayoutGrid} from 'lucide-react'
+import {AudioLines,MessageCircle,Bookmark,Compass,BookOpen,Mic,Search,Play,Flower,Clock,X,ArrowRight,Leaf,Spool,CookingPot,Amphora,LayoutGrid} from 'lucide-react'
 import '@fontsource/dm-sans/latin-500.css'
 import '@fontsource/dm-sans/latin-700.css'
 import '@fontsource/fraunces/latin-600.css'
@@ -19,6 +19,45 @@ import {Notifications,useUpdates} from './Notifications'
 import {useTips,useLibrarySearch,SavedTips,EditLesson} from './LibraryTools'
 import Recovery from './Recovery'
 import LearningPath from './LearningPath'
+import './experience.css'
+
+const artwork=item=>'/'+Math.max(0,categories.indexOf(item.category)%4)+'.png'
+
+function Feature({elder,items,open,mark,busy}){
+ const [index,choose]=useState(0)
+ const featured=items[index]
+ return <section className={'hero'+(elder?' teachingHero':'')}>
+   <div className="featureArt">
+     <img className="cover" key={featured.id} alt="" src={elder?'/3.png':artwork(featured)}/>
+     {!elder&&<div className="featurePicker" role="group" aria-label={t('Featured lesson')}>
+       {items.slice(0,4).map((lesson,i)=><button key={lesson.id} aria-pressed={index===i}
+          aria-label={t('Featured lesson')+' · '+lesson.title} title={lesson.title}
+          onClick={()=>{if(i!==index){stopSpeech();choose(i)}}}>
+         <img src={artwork(lesson)} alt=""/>
+       </button>)}
+     </div>}
+   </div>
+   {elder?<div className="intro">
+     <small><Mic/>{t('Elder')}</small>
+     <h1>{tr('What would you like to teach?','आप क्या सिखाना चाहते हैं?','Aap kya sikhana chahte hain?')}</h1>
+     <p>{t('Record your skills and answer learners’ questions.')}</p>
+     <button className="green" onClick={()=>open()}><AudioLines/>{t('Voice studio')}</button>
+   </div>:<div className="intro">
+     <div aria-live="polite" aria-atomic="true">
+       <small><BookOpen/>{t('Featured lesson')} · {t(featured.category)}</small>
+       <h1>{featured.title}</h1><p>{featured.description}</p>
+       <div className="by">{t('With')} {featured.teacher} <span>·</span> <Clock/> {t('3 min')}</div>
+     </div>
+     <div className="actions">
+       <button className="gold" disabled={busy} onClick={()=>open(featured)}>
+         <Play fill="currentColor"/>{featured.step==null?t('Start lesson'):featured.step===3?t('Review lesson'):t('Continue lesson')}
+       </button>
+       {mark(featured)}
+       <ReadAloud key={featured.id} lessonId={featured.id} text={[featured.title,featured.description]} label={tr('Listen to introduction','परिचय सुनें','Introduction sunein')}/>
+     </div>
+   </div>}
+ </section>
+}
 
 function App({user,logout}){
  const elder=user.role==='elder'
@@ -44,7 +83,7 @@ function App({user,logout}){
  </main>
 
  const featured=items[0]
- const home=page==='Explore'&&cat==='All'&&!q
+ const home=page==='Explore'&&cat==='All'&&!show
  const cards=[...items.slice(4).reverse(),...items.slice(1,4),featured].filter(item=>
    (page==='Explore'||(page==='Saved'?item.saved:item.step!=null)) &&
    (cat==='All'||item.category===cat) &&
@@ -78,10 +117,10 @@ function App({user,logout}){
  const original=items.find(item=>item.id===id),l=translation?.id===id?translation:original,n=elder?preview:original?.step||0
  const alert=error && <p role="alert">{t(error)}</p>
  return <>
- <header><div className="wrap bar"><strong><Flower size={36}/>Andaaza</strong>
+ <header className="appHeader"><div className="wrap bar"><strong><Flower size={36}/>Andaaza</strong>
  <nav>{tabs.map((name,i)=>{
-   const Icon=[Compass,BookOpen,Bookmark][i]
-   return <button key={name} className={page===name?'active':''} onClick={()=>reset(name)}><Icon/>{t(name)}</button>
+   const Icon=name==='Questions'?MessageCircle:[Compass,BookOpen,Bookmark][i]
+   return <button key={name} aria-current={page===name?'page':undefined} className={page===name?'active':''} onClick={()=>reset(name)}><Icon/>{t(name)}</button>
  })}</nav><Language/>
  <Notifications feed={feed} open={notification=>{
    const question={id:notification.question_id}
@@ -93,28 +132,23 @@ function App({user,logout}){
      if(lesson)open(lesson,question)
    }
  }}/>
- <button aria-label={t("Search lessons")} onClick={()=>{if(page==='Questions')go('Explore');toggle(!show);search('')}}>{show?<X/>:<Search/>}</button>
+ <button className="searchToggle" aria-expanded={show} aria-label={t("Search lessons")} onClick={()=>{stopSpeech();if(page==='Questions')go('Explore');toggle(!show);search('')}}>{show?<X/>:<Search/>}</button>
   {elder&&<button className="green" onClick={()=>open()}><Mic/>{t("Share a skill")}</button>}
  <details className="profile"><summary>{user.name.slice(0,1).toUpperCase()}<span>{elder?t("Elder"):t("Learner")}</span></summary>
  <section><b>{user.name}</b><p>{user.email}</p><SpeechPreference/><Recovery/><button onClick={logout}>{t("Log out")}</button></section></details></div></header>
- <main className="wrap">
+ <main className="wrap libraryPage">
  {alert}
  {locale==='as'&&<p className="note" role="note">লিখিত পাঠ আৰু প্ৰশ্ন অসমীয়াত। স্বয়ংক্ৰিয় কণ্ঠপাঠ ইংৰাজীত শুনিব। মূল ৰেকৰ্ডিং সলনি নহয়।</p>}
  {page==='Questions'?<Inbox target={target} notices={feed.data?.items}/>:<>
- {show&&<input autoFocus maxLength={160} placeholder={t("Search skills or teachers")} value={q} onChange={e=>search(e.target.value)}/>}
- {home&&<div className="hero"><img className="cover" alt="" src={'/'+Math.max(0,categories.indexOf(featured.category)%4)+'.png'}/><div className="intro">
-   <small>{t("Featured lesson")}</small>
-   <h1>{featured.title}</h1><p>{featured.description}</p>
-   <div className="by">{t("With")} {featured.teacher} <span>·</span> <Clock/> {t("3 min")}</div>
-   <ReadAloud lessonId={featured.id} text={[featured.title,featured.description]} label={tr('Listen to introduction','परिचय सुनें','Introduction sunein')}/>
-   <div className="actions"><button className="gold" disabled={busy} onClick={()=>open(featured)}>
-   <Play fill="currentColor"/>{featured.step==null?t("Start lesson"):featured.step===3?t("Review lesson"):t("Continue lesson")}</button>{mark(featured)}</div>
- </div></div>}
+ {show&&<div className="librarySearch"><Search/><input autoFocus type="search" maxLength={160} aria-label={t("Search skills or teachers")}
+   placeholder={t("Search skills or teachers")} value={q} onChange={e=>search(e.target.value)}
+   onKeyDown={e=>{if(e.key==='Escape'){search('');toggle(false);document.querySelector('.searchToggle')?.focus()}}}/></div>}
+ {home&&<Feature elder={elder} items={items} open={open} mark={mark} busy={busy}/>}
  <div className="shelf"><h2>{page==='Explore'?t("Explore lessons"):t(page)}</h2>
  <div className="chips">{['All',...categories].map((x,i)=>{
    if(x==='Other'&&!items.some(t=>t.category===x))return null
    const Icon=[LayoutGrid,CookingPot,Amphora,Leaf,Spool,Flower][i]
-   return <button key={x} aria-pressed={cat===x} className={cat===x?'green':''} onClick={()=>filter(x)}><Icon/>{t(x)}</button>
+   return <button key={x} aria-pressed={cat===x} className={cat===x?'green':''} onClick={()=>{stopSpeech();filter(x)}}><Icon/>{t(x)}</button>
  })}</div></div>
  {page==='My learning'&&!q&&id===null&&<LearningPath items={items} category={cat} open={(item,stage)=>{
    open(item)
@@ -124,10 +158,15 @@ function App({user,logout}){
  {page==='Saved'&&<SavedTips items={items} tips={tips} open={open} q={q} cat={cat}/>}
  <div className="grid">{cards.map(item=><article key={item.id}>
    <button className="card" disabled={busy} onClick={()=>open(item)}>
-     <img src={'/'+(categories.indexOf(item.category)%4)+'.png'} alt=""/>
-     <span className="time">{item.recording_id?<><Mic/>{t("Original voice")}</>:<><Clock/>{t("3 min")}</>}</span>
-     <small>{t(item.category)}</small><b>{item.title}</b>{t("With")} {item.teacher}
-     {item.step!=null&&<em>{item.step===3?t("Completed"):stepLabel(item.step+1)}</em>}
+     <img src={artwork(item)} alt="" loading="lazy"/>
+     <span className="lessonCopy">
+       <span className="lessonInfo">{t(item.category)} <span>·</span>
+         {item.recording_id?<><Mic/>{t("Original voice")}</>:<><Clock/>{t("3 min")}</>}
+       </span>
+       <b>{item.title}</b>
+       <span>{t("With")} {item.teacher}</span>
+       {item.step!=null&&<em>{item.step===3?t("Completed"):stepLabel(item.step+1)}</em>}
+     </span>
    </button>{mark(item)}
    {hits.get(item.id)?.excerpt&&<div className="searchExcerpt"><p>{hits.get(item.id).excerpt}</p>
      <OriginalClip item={item} field={hits.get(item.id).field}/></div>}
@@ -135,17 +174,21 @@ function App({user,logout}){
  {!cards.length&&!(page==='Saved'&&tips.pins.length>0&&!q&&cat==='All')&&<p>{q||cat!=='All'?t("No matches. Try another category or search."):page==='Saved'?t("Bookmark a lesson to find it here."):t("Start a lesson to track your progress here.")}</p>}
  </>}
  </main>
- <dialog ref={dialog} onClose={e=>{if(e.target===dialog.current){stopSpeech();select(null)}}}>
+ <dialog className="workspace" ref={dialog} onClose={e=>{if(e.target===dialog.current){stopSpeech();select(null)}}}>
    <button aria-label={t("Close")} className="close" onClick={()=>dialog.current.close()}><X/></button>
    {id===-1?<Studio user={user} sarvam={sarvam} onPublish={lesson=>{
      setItems(prev=>[...prev,{...lesson,editable:true}])
      reset('Explore')
      dialog.current.close()
      window.scrollTo(0,0)
-   }}/> : l&&<section>
+   }}/> : l&&<section className="lessonReader">
      {alert}
  {locale==='as'&&<p className="note" role="note">লিখিত পাঠ আৰু প্ৰশ্ন অসমীয়াত। স্বয়ংক্ৰিয় কণ্ঠপাঠ ইংৰাজীত শুনিব। মূল ৰেকৰ্ডিং সলনি নহয়।</p>}
-     <small>{n===3?t("Lesson complete"):stepLabel(n+1)}</small><h2>{l.title}</h2>
+     <div className="readerHeading">
+       <img src={artwork(l)} alt=""/>
+       <div><small>{n===3?t("Lesson complete"):stepLabel(n+1)}</small><h2>{l.title}</h2>
+       <div className="stepTrack" aria-hidden="true">{[0,1,2].map(i=><span key={i} className={i<=n?'filled':''}/>)}</div></div>
+     </div>
      {elder&&original.editable&&!translation&&<EditLesson key={l.id+'-'+l.version} lesson={original}
        update={updated=>setItems(prev=>prev.map(x=>x.id===updated.id?updated:x))}/>}
      {l.recording_id&&(l.language||'en')!==locale&&!translation&&<button disabled={loading} onClick={async()=>{
@@ -157,7 +200,7 @@ function App({user,logout}){
      {translation&&<button onClick={()=>{stopSpeech();translate(null)}}>{t('Translated by Sarvam')} · {t('Original')}</button>}
      <LessonNarration item={l}/>
      {l.recording_id&&<>{t("Hear")} {l.teacher}<OriginalRecording item={l} src={audioPath(l.recording_id)}/></>}
-     <p>{n===3?l.description||t("You’ve completed all three steps."):l.steps[n]}</p>
+     <p className="stepText">{n===3?l.description||t("You’ve completed all three steps."):l.steps[n]}</p>
      {n<3&&<Evidence source={l.trace?.['steps.'+n]} id={l.recording_id}/>}
      {n<3&&<OriginalClip item={l} field={'steps.'+n}/>}
      {n<3&&tips.button(l.id,'steps.'+n)}

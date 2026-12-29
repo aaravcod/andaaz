@@ -45,9 +45,10 @@ export default function AccountGate({children}){
   if(user)return children(user,logout)
   return <main className={signup?"entrance signup":"entrance"}>
     <div className="welcome">
-      <img key={signup?role:"learner"} src={!signup||role==='learner'?'/0.png':'/1.png'} alt=""/>
-      <div>
-      <h1>{t("How do you know")} {t("when it’s ready?")}</h1>
+      <div className="welcomeArt">
+      <img key={signup?role:"learner"} src={!signup||role==='learner'?'/0.png':'/3.png'} alt=""/></div>
+      <div className="welcomeCopy">
+      <h1>{signup&&role==='elder'?tr('What would you like to teach?','आप क्या सिखाना चाहते हैं?','Aap kya sikhana chahte hain?'):t('How do you know')+' '+t('when it’s ready?')}</h1>
       <p>{t("Learn the little signs that years of practice teach us.")}</p></div>
     </div>
     <section>

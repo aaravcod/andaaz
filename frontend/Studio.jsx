@@ -144,7 +144,7 @@ export default function Studio({user,sarvam, onPublish}) {
     return {lines:[next||t("Your interview is complete. Review the lesson and choose what to publish.")],done:!next}
   }
   return <section id="studio">
-    <small>{session ? t("Review your lesson") : t("Voice studio")}</small>
+    <small className="studioLabel"><Mic/>{session ? t("Review your lesson") : t("Voice studio")}</small>
     <h2>{session ? t("Teach it in three steps") : t("Share a skill")}</h2>
     {error && <p role="alert">{t(error)}</p>}
     {busy && <p role="status">{t("Working…")}</p>}
@@ -230,15 +230,17 @@ export default function Studio({user,sarvam, onPublish}) {
         setClip(null)
       })}>{t("Save privately")}</button><button onClick={()=>setClip(null)}>{t("Discard")}</button></div>
     </> : <>
-      <p>{tr('Record up to five minutes. Start recording keeps audio on this device until you save.', 'पाँच मिनट तक रिकॉर्ड करें। सहेजने तक सामान्य रिकॉर्डिंग डिवाइस पर रहती है।','5 minute tak record karein. Normal recording save karne tak device par rahegi.')}</p>
-      {sarvam&&mode==='idle'&&<>
+      {caption&&<p className="liveCaption" ref={node=>{if(node)node.scrollTop=node.scrollHeight}}>{caption}</p>}
+      <div className="recordMode">
+        {mode==='saving'?<p role="status">{tr('Finishing transcript and saving…','प्रतिलेख सहेजा जा रहा है…','Transcript save ho raha hai…')}</p>:
+        mode==='live' ? <button className="green" onClick={()=>recorder.current.stop()}><Square/> {t("Stop recording")} · {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</button> :
+        <button className="green" disabled={mode==='waiting'} onClick={()=>record(false)}><Mic/>{mode==='waiting'?t("Waiting for microphone…"):t("Start recording")}</button>}
+        {mode==='idle'&&<p>{tr('Record up to five minutes. Start recording keeps audio on this device until you save.', 'पाँच मिनट तक रिकॉर्ड करें। सहेजने तक सामान्य रिकॉर्डिंग डिवाइस पर रहती है।','5 minute tak record karein. Normal recording save karne tak device par rahegi.')}</p>}
+      </div>
+      {sarvam&&mode==='idle'&&<div className="recordMode">
         <button type="button" className="gold" onClick={()=>record(true)}><Mic/>{tr('Live recording','लाइव रिकॉर्डिंग','Live recording')}</button>
         <p>{tr('Streams to Sarvam and saves privately when you stop.','आवाज़ सर्वम को जाती है और रुकने पर निजी रूप से सहेजी जाती है।','Audio Sarvam ko jaata hai aur stop par privately save hota hai.')}</p>
-      </>}
-      {caption&&<p className="liveCaption" ref={node=>{if(node)node.scrollTop=node.scrollHeight}}>{caption}</p>}
-      {mode==='saving'?<p role="status">{tr('Finishing transcript and saving…','प्रतिलेख सहेजा जा रहा है…','Transcript save ho raha hai…')}</p>:
-      mode==='live' ? <button className="green" onClick={()=>recorder.current.stop()}><Square/> {t("Stop recording")} · {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</button> :
-        <button className="green" disabled={mode==='waiting'} onClick={()=>record(false)}><Mic/>{mode==='waiting'?t("Waiting for microphone…"):t("Start recording")}</button>}
+      </div>}
       {mode==='idle' && sessions.length>0 && <><h3>{t("Private recordings")}</h3>
         {sessions.map(s=><button key={s.id} onClick={()=>setSession(s)}>{s.edits?.title||s.draft?.title || 'Recording #'+s.id} →</button>)}</>}
     </>}

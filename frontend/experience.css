@@ -1,0 +1,206 @@
+/* Artwork and reading surfaces shared by the two public roles. */
+.entrance,.appHeader,.libraryPage,.workspace{
+  --ink:#103f37;--rust:#a8401d;--paper:#fffdf7;--line:#dcdccc;--sun:#f6bd67;
+}
+.entrance{grid-template-columns:minmax(0,52fr) minmax(0,48fr);background:var(--paper)}
+.welcome{
+  align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  background:#813b22;color:#fff3d8;text-align:center;gap:clamp(22px,4vh,48px);padding:6% 7%;
+}
+.welcomeArt{width:min(96%,58vh,640px);aspect-ratio:1.15;border-radius:50% 50% 5px 5px / 58% 58% 5px 5px;
+  padding:9px;border:1px solid #f0bc75}
+.welcomeArt img{display:block;width:100%;height:100%;margin:0;border-radius:inherit;object-position:55% 35%}
+.welcomeCopy h1{font-size:clamp(38px,4.25vw,74px);line-height:1.06;text-wrap:balance;margin:0;letter-spacing:-.045em}
+.entrance .welcomeCopy p{color:#ffebca;margin:16px auto 0;text-wrap:balance;max-width:39ch;font-size:18px}
+.entrance .accountTitle{margin-bottom:clamp(30px,6vh,80px)}
+.entrance section{width:min(82%,430px)}
+.entrance .roles button{min-height:54px;font-size:16px}
+.entrance .roles [aria-pressed=true]{background:#e3eee4}
+.entrance .switch{border-top:1px solid var(--line);padding-top:16px}
+.entrance input{border-color:#c1c8bf}
+.entrance .green{justify-content:space-between;padding-inline:22px}
+.entrance form>label{margin-top:20px}
+:is(.entrance,.appHeader,.libraryPage,.workspace):not(:lang(en),:lang(hi-Latn)) :is(h1,h2,b){line-height:1.35;letter-spacing:0}
+
+.appHeader{background:var(--ink);color:var(--paper);border:0}
+.appHeader .wrap,.libraryPage{width:min(91%,1280px)}
+.appHeader .bar{gap:clamp(10px,1.4vw,24px);min-height:80px;height:auto;flex-wrap:wrap}
+.appHeader strong svg,.appHeader nav .active{color:#ffcd84}
+.appHeader .language{background:#164e43;color:#fffdf5;border-color:#ffffff55;min-height:40px}
+.appHeader .profile summary{background:#ffdc9e;color:#183b35}
+.appHeader .profile section,.appHeader .noticeList{color:var(--ink)}
+.appHeader nav{min-height:76px;align-self:stretch;height:auto;gap:clamp(16px,2vw,36px)}
+.appHeader nav button{min-height:100%;align-self:stretch;height:auto;justify-content:center;font-size:16px}
+.appHeader .bar>.green{background:#ffcd84;color:var(--ink);min-height:44px}
+.appHeader .searchToggle,.appHeader .bar .bell{border:none;min-width:38px;min-height:42px;justify-content:center;background:none;color:inherit}
+.appHeader .searchToggle svg,.appHeader .bar .bell svg{width:21px;height:21px}
+.appHeader .bar>button:focus-visible,.appHeader nav :focus-visible,.appHeader .language:focus-visible,.appHeader summary:focus-visible{outline:3px solid #ffcd84;outline-offset:1px}
+.librarySearch{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid #9fb2a7;padding:0 20px;border-radius:16px;margin-top:30px}
+.librarySearch input{font-size:18px;padding:18px 0;border:0;outline:0;background:none;margin:0;min-width:0}
+.librarySearch:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.librarySearch svg{flex:none}
+
+.hero{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:center;
+  gap:clamp(32px,5vw,80px);padding:clamp(34px,4vw,68px) 0;margin-bottom:36px;border-bottom:1px solid var(--line)}
+.intro{grid-area:1/1;overflow-wrap:anywhere}
+.intro small,.studioLabel{color:var(--rust);font-size:16px}
+.intro h1{margin:16px 0;font-size:clamp(50px,5.55vw,88px);line-height:1.01;letter-spacing:-.05em;text-wrap:balance;color:var(--ink)}
+.intro p{font-size:clamp(17px,1.42vw,21px);color:#415d53;line-height:1.55;max-width:42ch;margin:0;text-wrap:pretty}
+.intro .by{margin:20px 0 28px;font-size:16px;flex-wrap:wrap;gap:8px}
+.intro .actions{gap:10px}
+.intro .gold,.teachingHero .green{background:var(--ink);color:white;min-height:54px;font-size:17px;padding:13px 22px}
+.intro .gold:hover{background:#225d4e;opacity:1}
+.intro .mark{width:49px;height:49px}
+.intro .narrate{margin:0;min-width:0}
+.intro .narrateActions button{background:transparent;color:var(--ink);min-height:46px;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.featureArt{grid-area:1/2;position:relative;min-width:0}
+.featureArt .cover{display:block;border-radius:24px;margin:0;aspect-ratio:1.52;object-position:center}
+.featurePicker{display:flex;gap:4px;padding:7px;position:absolute;bottom:16px;left:50%;transform:translateX(-50%);border-radius:16px;background:#fffdf7;box-shadow:0 3px 20px #18352b38}
+.featurePicker button{border-radius:11px;border:2px solid transparent;padding:2px;min-height:46px}
+.featurePicker button[aria-pressed=true]{border-color:var(--ink)}
+.featurePicker button:hover{opacity:1;border-color:var(--rust)}
+.featurePicker img{width:clamp(42px,4vw,64px);height:40px;margin:0;border-radius:6px}
+.teachingHero{background:#e9ead8;border:none;margin-top:36px;padding:0;gap:0;overflow:hidden;border-radius:22px;grid-template-columns:1.1fr .9fr}
+.teachingHero .intro{padding:clamp(26px,4vw,60px)}
+.teachingHero h1{font-size:clamp(42px,4.5vw,72px)}
+.teachingHero .green{margin-top:24px}
+.teachingHero .featureArt{height:100%}
+.teachingHero .cover{height:100%;position:absolute;inset:0;border-radius:0;object-position:center}
+
+.libraryPage .shelf{margin:34px 0 18px;align-items:center}
+.libraryPage .shelf h2{font-size:clamp(30px,3vw,46px);margin:0}
+.libraryPage .chips button{font-size:15px;padding:8px 14px;min-height:42px}
+.libraryPage .chips button:not(.green){border-color:transparent}
+.libraryPage .chips button:not(.green):hover{background:#eeeadb;opacity:1}
+.libraryPage .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4%}
+.libraryPage article{border-top:1px solid var(--line);padding:22px 0;position:relative;overflow-wrap:anywhere}
+.libraryPage .card{width:100%;display:grid;grid-template-columns:36% 1fr;gap:clamp(14px,1.6vw,28px);align-items:center;padding:0;text-align:left;min-height:142px}
+.libraryPage .card img{height:100%;max-height:194px;min-height:140px;aspect-ratio:1.35;margin:0;border-radius:14px}
+.lessonCopy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:#52665d;padding-right:36px;line-height:1.45;min-width:0}
+.lessonInfo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:var(--rust);font-weight:700}
+.lessonInfo svg{width:15px;height:15px}
+.lessonCopy b{color:var(--ink);font-size:clamp(22px,2vw,30px);line-height:1.17;text-wrap:pretty}
+.libraryPage article .mark{background:none;right:0;top:22px;width:40px;height:40px}
+.libraryPage article .mark[aria-pressed=true]{background:#ffd58d}
+.libraryPage .inbox{margin:36px auto 70px;max-width:760px}
+.libraryPage .inbox>button{color:var(--rust);font-weight:700}
+.libraryPage .inbox form,.pathway{background:var(--paper);border:1px solid var(--line);padding:24px}
+.workspace{width:min(94%,740px);max-height:92svh;background:var(--paper);padding:36px;border:0;border-radius:22px}
+.workspace>.close{position:sticky;float:right;top:0;margin:-15px -15px 0 0;z-index:2;border:1px solid var(--line);width:44px;height:44px;background:var(--paper)}
+.workspace::backdrop{background:#092c27ab}
+.readerHeading{display:grid;grid-template-columns:115px minmax(0,1fr);align-items:center;gap:22px;padding-right:38px;margin-bottom:20px}
+.readerHeading img{aspect-ratio:1;display:block;margin:0;border-radius:14px}
+.readerHeading h2,#studio h2{font-size:clamp(30px,3vw,42px);line-height:1.1;margin:8px 0 16px;text-wrap:pretty}
+.stepTrack{display:flex;gap:6px}
+.stepTrack span{height:6px;flex:1;background:#e2e3d6;border-radius:4px}
+.stepTrack .filled{background:#267362}
+.stepText{font-size:21px;line-height:1.6}
+.lessonReader>.actions{padding:12px 0}
+.workspace .signs h3,.workspace .practice h3,.workspace .discussion h3,#studio h3{font:600 26px/1.25 Fraunces,Georgia;letter-spacing:-.02em}
+#studio>h2{margin-bottom:24px}
+#studio fieldset>button{min-height:48px;font-size:16px}
+#studio fieldset>button:not(.gold,.green){padding:14px 0;width:100%;text-align:left;border-top:1px solid var(--line)}
+#studio .gold,#studio .green{justify-content:center;padding:14px 24px}
+#studio select{min-height:50px}
+#studio .recordMode,#studio>.hands:has(>.voiceStart){
+  display:grid;grid-template-columns:minmax(180px,35%) minmax(0,1fr);align-items:center;
+  gap:20px;border-top:1px solid var(--line);padding:18px 0;
+}
+#studio>.hands:has(>.voiceStart){margin-top:22px}
+#studio .recordMode :is(p,button),#studio>.hands>.voiceStart,#studio>.hands>p.voiceNote{margin:0}
+#studio .recordMode p,#studio>.hands>p.voiceNote{font-size:16px;line-height:1.5;color:#3d554c}
+#studio .recordMode button,#studio>.hands>.voiceStart{min-height:50px;font-size:16px}
+#studio .recordMode p:only-child{grid-column:1/-1}
+#studio .liveCaption{padding:14px;background:#eef2e9}
+
+@media(max-width:1120px){
+  .appHeader .bar{gap:10px}
+  .appHeader nav{gap:12px}
+  .appHeader nav button{font-size:15px}
+  .appHeader .bar strong{font-size:27px;margin-right:auto}
+  .featureArt .cover{aspect-ratio:1.22}
+  .libraryPage .card{grid-template-columns:33% 1fr}
+}
+@media(max-width:960px){
+  .appHeader .bar{padding-top:14px;gap:8px}
+  .appHeader nav{order:5;width:100%;min-height:48px;justify-content:space-around}
+  .entrance{display:flex;flex-direction:column}
+  .entrance section{margin:28px auto;width:min(88%,460px)}
+  .entrance .accountTitle{margin-bottom:26px}
+  .welcome{width:100%;padding:0;background:none}
+  .welcomeArt{width:100%;height:clamp(146px,24svh,250px);aspect-ratio:auto;padding:0;border:0;border-radius:0}
+  .welcomeArt img{object-position:50% 25%}
+  .welcomeCopy{display:none}
+  .signup .welcomeArt{height:110px}
+  .libraryPage .grid{grid-template-columns:minmax(0,1fr)}
+  .libraryPage .card{grid-template-columns:30% 1fr;gap:22px}
+  .intro h1{font-size:clamp(38px,5.5vw,54px)}
+  .intro .by{margin:14px 0 20px}
+  .hero{gap:24px}
+  .teachingHero{gap:0}
+  .featureArt .cover{aspect-ratio:1.02}
+}
+@media(max-width:740px){
+  .hero{display:flex;flex-direction:column;align-items:stretch;gap:20px;padding:20px 0 24px;margin:0 0 24px}
+  .featureArt .cover{aspect-ratio:1.75;border-radius:16px;object-position:center}
+  .featurePicker{bottom:8px;padding:3px;gap:1px;border-radius:13px}
+  .featurePicker button{min-height:42px;padding:2px}
+  .featurePicker img{height:34px;width:42px}
+  .intro .gold,.teachingHero .green{min-height:48px;font-size:16px}
+  .intro h1{margin:10px 0 12px;font-size:clamp(34px,8vw,48px);line-height:1.06;text-wrap:pretty}
+  .intro p{font-size:17px}
+  .intro small,.intro .by{font-size:15px}
+  .intro .actions{gap:6px}
+  .intro .narrateActions button{padding:6px 0;min-height:42px}
+  .intro .mark{width:44px;height:44px}
+  .teachingHero{margin-top:20px;border-radius:16px;gap:0;padding:0}
+  .teachingHero .featureArt{height:auto}
+  .teachingHero .cover{position:static;aspect-ratio:2.2;border-radius:0}
+  .teachingHero .intro{padding:22px}
+  .teachingHero .green{margin-top:16px}
+  .libraryPage .shelf{margin:24px 0 14px;gap:14px}
+  .libraryPage .chips{gap:4px}
+  .libraryPage .chips button{font-size:14px;padding:7px 10px;min-height:42px}
+  .libraryPage .card{grid-template-columns:31% minmax(0,1fr);gap:14px;min-height:114px}
+  .libraryPage article{padding:16px 0}
+  .libraryPage .card img{min-height:112px;max-height:150px}
+  .libraryPage article .mark{top:10px;right:-6px}
+  .lessonInfo{padding-right:26px;font-size:13px;gap:4px}
+  .lessonCopy{font-size:15px;gap:6px;padding-right:0}
+  .lessonCopy b{font-size:22px}
+  #studio .recordMode,#studio>.hands:has(>.voiceStart){grid-template-columns:minmax(0,1fr);gap:10px}
+  .workspace{padding:22px}
+  .workspace>.close{margin:-10px -10px 0 0}
+  .readerHeading{grid-template-columns:65px minmax(0,1fr);gap:12px;padding-right:10px}
+  .readerHeading h2{font-size:26px;margin:6px 0 12px}
+  .stepText{font-size:18px}
+  .libraryPage .inbox form,.pathway{padding:16px}
+}
+@media(max-width:600px){
+  .appHeader .bar{padding-top:10px;gap:4px}
+  .appHeader .bar strong{font-size:22px}
+  .appHeader .language{font-size:13px;max-width:25vw;min-height:38px}
+  .appHeader .bar>.green{order:3;margin:4px 0;width:100%;justify-content:center;font-size:15px}
+  .appHeader nav{gap:2px}
+  .appHeader nav button{font-size:14px;padding:7px 3px;flex-direction:column;flex:1;min-width:0;overflow-wrap:anywhere}
+  .appHeader nav button svg{flex:none}
+  .appHeader .searchToggle,.appHeader .bar .bell{min-width:36px}
+  .appHeader .profile summary{min-width:35px;text-align:center}
+  .entrance .green{margin-bottom:12px}
+  .entrance section>button{margin-bottom:12px}
+}
+@media(max-width:375px){
+  .appHeader .bar strong{font-size:19px}
+  .appHeader .bar strong svg{width:18px}
+  .appHeader .bar .language{max-width:64px}
+  .appHeader .searchToggle,.appHeader .bar .bell{min-width:32px}
+  .workspace{padding:18px}
+  .readerHeading{display:block;padding-right:36px}
+  .readerHeading img{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .featureArt .cover{animation:arrive .25s ease-out}
+  .featurePicker button{transition:border-color .2s}
+  .workspace[open]{animation:openLesson .22s ease-out}
+  @keyframes openLesson{from{opacity:0;transform:translateY(10px)}}
+}
