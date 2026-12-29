@@ -1,7 +1,7 @@
 """Account-scoped lesson notifications and private voice reply drafts."""
 import secrets
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select, update
 from starlette.concurrency import run_in_threadpool
@@ -25,7 +25,9 @@ def seen(db, owner, question_id):
 
 
 @router.get("/notifications")
-def notifications(db: DB, owner: Owner):
+def notifications(db: DB, owner: Owner, request: Request, tasks: BackgroundTasks):
+    if request.app.state.serverless:
+        tasks.add_task(alerts.drain, request.app.state.engine)
     rows = db.execute(select(Notification, Question, Lesson.content, Priority.question_id,
                              ReplyAudio.question_id)
         .join(Question, Notification.question_id==Question.id)

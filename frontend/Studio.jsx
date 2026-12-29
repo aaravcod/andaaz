@@ -56,8 +56,16 @@ export default function Studio({user,sarvam, onPublish}) {
     const active=recorder.current={controller}
     async function complete(blob,pending){
       setMode('saving')
-      const result=await pending
+      let result=await pending
       if(controller.signal.aborted)return
+      if(result?.continued){
+        try{
+          result={session:await api(base,'POST',blob,controller.signal)}
+        }catch{
+          if(controller.signal.aborted)return
+          // Keep the original in the browser so the elder can save it again.
+        }
+      }
       if(result?.session)setSession(result.session)
       else{
         setClip({blob,url:URL.createObjectURL(blob)})

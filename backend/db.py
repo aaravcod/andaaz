@@ -20,6 +20,15 @@ class Guest(Base):
     token: Mapped[str] = mapped_column(String(64), primary_key=True)
 
 
+class PendingUpload(Base):
+    """One bounded, short-lived recording per elder during a multipart upload."""
+    __tablename__ = "pending_uploads"
+    owner: Mapped[str] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), primary_key=True)
+    token: Mapped[str] = mapped_column(String(36))
+    expires: Mapped[int] = mapped_column(index=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+
+
 class Recording(Base):
     __tablename__ = "recordings"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -90,20 +99,27 @@ def connect(url=None):
     url = url or os.getenv("DATABASE_URL") or dotenv_values(HERE.parent / ".env").get("DATABASE_URL") or f"sqlite:///{HERE / 'app.db'}"
     if url.startswith("postgresql://"):
         url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+    if os.getenv("ANDAAZA_SERVERLESS") == "1" and url.startswith("postgresql+psycopg://"):
+        # Neon pools at its proxy. Do not retain idle connections between invocations.
+        from sqlalchemy.pool import NullPool
+        return create_engine(url, poolclass=NullPool, connect_args={"prepare_threshold": None, "connect_timeout": 15})
     return create_engine(url, pool_pre_ping=True)
 
 
 def initialize(engine):
-    Base.metadata.create_all(engine)
-    if engine.dialect.name=="postgresql":
-        with engine.begin() as conn:
+    with engine.begin() as conn:
+        # Serialize concurrent cold starts, including the empty-database seed.
+        if engine.dialect.name == "postgresql":
+            conn.exec_driver_sql("SELECT pg_advisory_xact_lock(831799302)")
+        Base.metadata.create_all(conn)
+        if engine.dialect.name == "postgresql":
             conn.exec_driver_sql("CREATE INDEX IF NOT EXISTS lessons_search ON lessons USING gin (to_tsvector('simple',content))")
             conn.exec_driver_sql("CREATE INDEX IF NOT EXISTS replies_search ON lesson_questions USING gin (to_tsvector('simple',question || ' ' || answer)) WHERE answer IS NOT NULL")
-    with Session(engine) as db:
-        if db.scalar(select(Lesson.id).limit(1)) is None:
-            seeds = json.loads((HERE / "lessons.json").read_text(encoding="utf8"))
-            db.add_all(Lesson(content=item) for item in seeds)
-            db.commit()
+        with Session(conn) as db:
+            if db.scalar(select(Lesson.id).limit(1)) is None:
+                seeds = json.loads((HERE / "lessons.json").read_text(encoding="utf8"))
+                db.add_all(Lesson(content=item) for item in seeds)
+                db.commit()
 
 
 # Keep the original guest IDs as stable profile keys for existing foreign keys.

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix frontend --include=dev",
+  "buildCommand": "VITE_VERCEL_HOSTED=1 npm run build --prefix frontend",
+  "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/server.py": {
+      "maxDuration": 300,
+      "includeFiles": "backend/*.json",
+      "excludeFiles": "frontend/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/server" }
+  ]
+}

@@ -8,6 +8,20 @@ export async function api(path, method = 'GET', data, signal, interview) {
     if(interview.handsFree)headers['X-Hands-Free']='1'
   }
   let body = data
+  // Keep each WAV request below Vercel Hobby's 4.5 MB request limit.
+  const partSize=3500000
+  if(data instanceof Blob && data.size>partSize && ['/elder/sessions','/elder/voice-start'].includes(path)){
+    const token=crypto.randomUUID()
+    let offset=0
+    while(data.size-offset>partSize){
+      const part=data.slice(offset,offset+partSize,'audio/wav')
+      await api('/elder/uploads/'+token+'/'+offset,'PUT',part,signal)
+      offset+=partSize
+    }
+    headers['X-Upload-Token']=token
+    headers['X-Upload-Size']=String(data.size)
+    body=data.slice(offset,data.size,'audio/wav')
+  }
   if (data && !(data instanceof Blob)) {
     headers['Content-Type'] = 'application/json'
     body = JSON.stringify(data)

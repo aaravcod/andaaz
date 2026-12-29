@@ -22,7 +22,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from .auth import COOKIE, DB, User, digest
-from .db import HERE, Account, Delivery, EmailAlert, LoginSession, Notification, PushDevice
+from .db import HERE, Account, PendingUpload, Delivery, EmailAlert, LoginSession, Notification, PushDevice
 from .languages import language
 from .announcements import LINES
 
@@ -284,6 +284,19 @@ def deliver_one(db, only=None):
         db.delete(job)
     db.commit()
     return True
+
+
+def drain(engine):
+    """Bound delivery work to one request. Future inbox polls retry due jobs."""
+    try:
+        with Session(engine) as db:
+            db.execute(delete(PendingUpload).where(PendingUpload.expires <= int(time.time())))
+            db.commit()
+            for _ in range(5):
+                if not deliver_one(db):
+                    break
+    except Exception as exc:
+        log.warning("Alert delivery deferred (%s)", type(exc).__name__)
 
 
 def worker(engine,stop):

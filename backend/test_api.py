@@ -37,6 +37,29 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(result.json()['role'],role)
             self.assertEqual(len(client.get("/api/lessons").json()["lessons"]), 4)
 
+    def test_multipart_five_minute_audio(self):
+        from uuid import uuid4
+        from backend.main import PART_SIZE
+        from backend.streaming import as_wav, MAX_PCM
+        wav = as_wav(bytes(MAX_PCM))
+        token = str(uuid4())
+        url = '/api/elder/uploads/'+token+'/'
+        h = {'Content-Type':'audio/wav'}
+        self.assertEqual(self.b.put(url+'0', headers=h, content=wav[:10]).status_code, 403)
+        self.assertEqual(self.a.put(url+'0', headers=h, content=wav[:10]).status_code, 400)
+        for offset in (0, PART_SIZE):
+            self.a.put(url+str(offset), headers=h, content=wav[offset:offset+PART_SIZE]).raise_for_status()
+        h.update({'X-Upload-Token':token, 'X-Upload-Size':str(len(wav))})
+        tail = wav[2*PART_SIZE:]
+        def finish(client):
+            return client.post('/api/elder/sessions', headers=h, content=tail)
+        self.assertEqual(finish(self.c).status_code,409)
+        session = finish(self.a).raise_for_status().json()
+        self.assertEqual(finish(self.a).status_code,409)
+        audio = f"/api/elder/sessions/{session['id']}/audio"
+        self.assertEqual(self.b.get(audio).status_code,404)
+        self.assertEqual(self.a.get(audio).content, wav)
+
     def admin(self):
         client = self.enterContext(TestClient(app, headers=HEADERS))
         auth = dict(email="admin@example.com", password="testing accounts only")
@@ -355,6 +378,14 @@ class ApiTests(unittest.TestCase):
             voice.assert_called_once_with("Your teacher sent a voice reply.")
             self.b.post(url+"voice",headers={"X-Andaaza-Language":"hi"}).raise_for_status()
             self.assertEqual(voice.call_count,2)
+
+    def test_request_driven_alerts(self):
+        self.a.post(self.upload()+"/publish",json=DRAFT).raise_for_status()
+        with patch.object(app.state, "serverless", True), patch("backend.alerts.drain") as drain:
+            q=self.b.post("/api/lessons/5/questions",json={"text":"When?"}).raise_for_status().json()
+            self.a.post(f"/api/elder/questions/{q['id']}/answer",json={"text":"Now."}).raise_for_status()
+            self.b.get("/api/notifications").raise_for_status()
+            self.assertEqual(drain.call_count,3)
 
     def test_notifications(self):
         self.a.post(self.upload()+"/publish",json=DRAFT).raise_for_status()

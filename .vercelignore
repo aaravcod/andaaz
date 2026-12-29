@@ -1,0 +1,16 @@
+.env*
+.staging/
+.venv/
+venv/
+**/*.pem
+**/*.db*
+**/*.pgdump
+**/__pycache__/
+frontend/node_modules/
+frontend/dist/
+backend/test_*.py
+backend/*_check.py
+backend/check_postgres.py
+backend/smoke.py
+backend/stage_*.py
+backend/staging.py

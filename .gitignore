@@ -9,3 +9,5 @@ backend/*.db*
 backend/.vapid.pem
 *.pgdump
 /.staging/
+/.vercel/
+.env.*.local

@@ -1,4 +1,7 @@
 import json
+import os
+import time
+from uuid import UUID
 from hashlib import sha256
 from threading import Lock, Event, Thread
 from starlette.concurrency import run_in_threadpool
@@ -10,7 +13,7 @@ from .practice import DEMOS
 from .languages import LANGUAGES, language, detect_speech, command, translations, translated_lesson, translate_text
 
 
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import select, delete
@@ -19,7 +22,7 @@ from sqlalchemy.exc import IntegrityError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import sarvam, admin, knowledge, streaming, voice, updates, alerts, announcements
-from .db import Notification, ReplyAudio, WorkInProgress
+from .db import Notification, ReplyAudio, WorkInProgress, PendingUpload
 from . import library as collection
 from . import storage
 from . import pathways
@@ -35,6 +38,9 @@ MAX_BYTES = streaming.MAX_PCM + 44
 
 @asynccontextmanager
 async def lifespan(app):
+    if app.state.serverless:
+        yield
+        return
     initialize(app.state.engine)
     stop = Event()
     worker = Thread(target=alerts.worker,args=(app.state.engine,stop),daemon=True)
@@ -50,9 +56,15 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Andaaza", lifespan=lifespan)
+app.state.serverless = os.getenv("ANDAAZA_SERVERLESS") == "1"
 app.state.engine = connect()
 public_host=urlparse(alerts.settings.get("APP_URL") or "").hostname
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost","127.0.0.1","testserver"]+([public_host] if public_host else []))
+hosts = [public_host] if public_host else []
+if app.state.serverless:
+    hosts.extend(os.environ[key] for key in ("VERCEL_URL", "VERCEL_BRANCH_URL") if os.getenv(key))
+else:
+    hosts.extend(["localhost","127.0.0.1","testserver"])
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
 
 
 @app.get("/api/health")
@@ -201,6 +213,58 @@ async def read_audio(request: Request):
     return bytes(data), mime
 
 
+PART_SIZE = 3_500_000
+
+
+@app.put("/api/elder/uploads/{token}/{offset}")
+async def upload_part(token: UUID, offset: int, request: Request, db: DB, owner: Elder):
+    # The last (short) part goes directly to the authenticated capture endpoint.
+    if offset not in (0, PART_SIZE) or request.headers.get("content-type") != "audio/wav":
+        raise HTTPException(400, "Invalid recording part.")
+    part = bytearray()
+    async for chunk in request.stream():
+        if len(part) + len(chunk) > PART_SIZE:
+            raise HTTPException(413, "Recording part too large.")
+        part.extend(chunk)
+    if len(part) != PART_SIZE or (not offset and (part[:4] != b"RIFF" or part[8:12] != b"WAVE")):
+        raise HTTPException(400, "Incomplete WAV recording part.")
+    now = int(time.time())
+    db.execute(delete(PendingUpload).where(PendingUpload.expires <= now))
+    db.get(Account, owner, with_for_update=True)
+    row = db.get(PendingUpload, owner, with_for_update=True)
+    if not offset:
+        row = row or PendingUpload(owner=owner)
+        row.token, row.data = str(token), bytes(part)
+        db.add(row)
+    elif row and row.token == str(token) and len(row.data) == offset:
+        row.data += bytes(part)
+    else:
+        raise HTTPException(409, "Recording upload expired or replaced. Please retry.")
+    row.expires = now + 600
+    db.commit()
+    return {"offset": offset + PART_SIZE}
+
+
+async def capture_audio(request, db, owner):
+    token = request.headers.get("X-Upload-Token")
+    if not token:
+        return await read_audio(request)
+    row = db.get(PendingUpload, owner, with_for_update=True)
+    if not row or row.token != token or row.expires <= time.time():
+        raise HTTPException(409, "Recording upload expired or replaced. Please retry.")
+    size = request.headers.get("X-Upload-Size")
+    data = bytearray(row.data)
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > MAX_BYTES:
+            raise HTTPException(413, "Recording exceeds the five-minute PCM limit.")
+        data.extend(chunk)
+    if str(len(data)) != size or len(data) == len(row.data):
+        raise HTTPException(400, "Incomplete recording.")
+    db.delete(row)
+    db.commit()
+    return bytes(data), "audio/wav"
+
+
 @app.post("/api/transcribe")
 async def dictate(request: Request, user: User, db: DB):
     audio, mime = await read_audio(request)
@@ -222,7 +286,7 @@ async def dictate(request: Request, user: User, db: DB):
 
 @app.post("/api/elder/voice-start")
 async def voice_start(request: Request, db: DB, owner: Elder):
-    audio, mime = await read_audio(request)
+    audio, mime = await capture_audio(request, db, owner)
     text = await run_in_threadpool(sarvam.transcribe, audio, mime)
     if action := command(text):
         return {"text": text, "command": action}
@@ -235,7 +299,7 @@ async def voice_start(request: Request, db: DB, owner: Elder):
 
 @app.post("/api/elder/sessions", status_code=201)
 async def capture(request: Request, db: DB, owner: Elder):
-    data, mime = await read_audio(request)
+    data, mime = await capture_audio(request, db, owner)
     recording = Recording(owner=owner, mime=mime, audio=bytes(data))
     db.add(recording)
     db.commit()
@@ -250,8 +314,7 @@ def audio(session_id: int, db: DB, user: User):
     if not recording or (user.id != recording.owner and not shared and not published):
         raise HTTPException(404, "Recording not found.")
     audio=storage.published(recording.audio,recording.mime) if published else recording.audio
-    return Response(audio, media_type=recording.mime,
-                    headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+    return voice.respond(audio, recording.mime)
 
 
 @app.get("/api/elder/sessions/{session_id}/takes/{turn}")
@@ -269,7 +332,7 @@ def preview_clip(session_id: int, field: str, owner: Elder, db: DB):
     recording = db.get(Recording,session_id)
     if not recording or recording.owner!=owner:
         raise HTTPException(404,"Recording not found.")
-    return voice.excerpt(recording,voice.previews(recording).get(field))
+    return voice.respond(voice.excerpt(recording,voice.previews(recording).get(field)))
 
 
 @app.get("/api/lessons/{lesson_id}/clips/{field}")
@@ -277,8 +340,8 @@ def published_clip(lesson_id: int, field: str, owner: Owner, db: DB):
     lesson = db.get(Lesson,lesson_id)
     if not lesson or not lesson.recording_id:
         raise HTTPException(404,"Clip unavailable.")
-    response=voice.excerpt(db.get(Recording,lesson.recording_id),lesson.content.get("clips",{}).get(field))
-    return voice.respond(storage.published(response.body))
+    audio=voice.excerpt(db.get(Recording,lesson.recording_id),lesson.content.get("clips",{}).get(field))
+    return voice.respond(storage.published(audio))
 
 
 @app.delete("/api/elder/sessions/{session_id}", status_code=204)
@@ -590,7 +653,7 @@ def discussion(lesson_id: int, db: DB, user: User):
 
 
 @app.post("/api/lessons/{lesson_id}/questions", status_code=201)
-def ask(lesson_id: int, data: Message, db: DB, owner: Learner):
+def ask(lesson_id: int, data: Message, db: DB, owner: Learner, tasks: BackgroundTasks):
     teacher = db.scalar(select(Account.id).join(Recording, Recording.owner == Account.id)
                         .join(Lesson, Lesson.recording_id == Recording.id)
                         .where(Lesson.id == lesson_id, Account.role == "elder"))
@@ -602,6 +665,8 @@ def ask(lesson_id: int, data: Message, db: DB, owner: Learner):
     updates.notify(db,teacher,q,"question")
     db.add(Activity(lesson_id=lesson_id, kind="asked"))
     db.commit()
+    if app.state.serverless:
+        tasks.add_task(alerts.drain, app.state.engine)
     return {"id":q.id,"question": data.text, "answer": None,"voice":False}
 
 
@@ -619,7 +684,7 @@ def inbox(db: DB, owner: Elder):
 
 
 @app.post("/api/elder/questions/{question_id}/answer")
-def answer(question_id: int, data: updates.Answer, db: DB, owner: Elder):
+def answer(question_id: int, data: updates.Answer, db: DB, owner: Elder, tasks: BackgroundTasks):
     q = updates.pending(db,owner,question_id)
     updates.approve_reply(db,q,data)
     updates.seen(db,owner,question_id)
@@ -627,9 +692,11 @@ def answer(question_id: int, data: updates.Answer, db: DB, owner: Elder):
     db.execute(delete(Priority).where(Priority.question_id == question_id))
     db.add(Activity(lesson_id=q.lesson_id, kind="answered"))
     db.commit()
+    if app.state.serverless:
+        tasks.add_task(alerts.drain, app.state.engine)
     return {"id":q.id,"question": q.question, "answer": q.answer,"voice":data.publish_voice}
 
 
 dist = HERE.parent / "frontend" / "dist"
-if dist.exists():
+if not app.state.serverless and dist.exists():
     app.mount("/", StaticFiles(directory=dist, html=True))

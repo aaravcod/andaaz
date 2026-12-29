@@ -30,6 +30,32 @@ export function wav(frames){
 }
 
 export function liveSocket(mode,display,signal,interview){
+  // Stop before a five-minute function can time out. Only the final HTTPS
+  // upload saves the complete recording after switching caption streams.
+  if(import.meta.env.VITE_VERCEL_HOSTED==='1' && mode!=='turn'){
+    let last='',continued=false
+    let channel=socketFor(mode,value=>{last=value;display(value)},signal,interview)
+    const until=performance.now()+240000
+    return {
+      push(frame){
+        if(!continued && performance.now()>=until){
+          continued=true
+          channel.cancel()
+          channel=socketFor('turn',text=>display((last+' '+text).trim()),signal)
+        }
+        channel.push(frame)
+      },
+      async finish(){
+        if(!continued)return channel.finish()
+        channel.cancel()
+        return {failed:true,continued:true}
+      }
+    }
+  }
+  return socketFor(mode,display,signal,interview)
+}
+
+function socketFor(mode,display,signal,interview){
   const url=new URL('/api/voice/'+mode,location.href)
   url.protocol=location.protocol==='https:'?'wss:':'ws:'
   url.searchParams.set('locale',locale)
@@ -77,6 +103,7 @@ export function liveSocket(mode,display,signal,interview){
   timeout=setTimeout(abort,15000)
   socket.addEventListener('open',()=>{if(!ended)clearTimeout(timeout)})
   return {
+    cancel:abort,
     push(frame){if(!closed&&!ended){queued.push(frame);flush()}},
     async finish(){
       ended=true

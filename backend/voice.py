@@ -6,6 +6,7 @@ import secrets
 import wave
 
 from fastapi import HTTPException, Response
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 
 from .db import Recording, Lesson, VoiceTake
@@ -160,9 +161,12 @@ def approved(recording, sources, selected):
     return clips
 
 
-def respond(audio):
-    return Response(audio,media_type="audio/wav",
-                    headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"})
+def respond(audio, mime="audio/wav"):
+    headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}
+    if len(audio) > 4_000_000:
+        chunks = (audio[i:i+65536] for i in range(0, len(audio), 65536))
+        return StreamingResponse(chunks, media_type=mime, headers=headers)
+    return Response(audio,media_type=mime,headers=headers)
 
 
 def excerpt(recording, clip):
@@ -175,5 +179,5 @@ def excerpt(recording, clip):
     audio = recording.audio if not take.turn else take.audio
     with wave.open(io.BytesIO(audio)) as stream:
         stream.setpos(clip["start"])
-        return respond(as_wav(stream.readframes(clip["end"]-clip["start"])))
+        return as_wav(stream.readframes(clip["end"]-clip["start"]))
 
