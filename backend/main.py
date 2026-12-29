@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from contextlib import asynccontextmanager
 from .auth import DB, Owner, Elder, Learner, User, router
 from .practice import DEMOS
+from .stages import STAGES, spoken
 from .languages import LANGUAGES, language, detect_speech, command, translations, translated_lesson, translate_text
 
 
@@ -103,7 +104,8 @@ async def invalid(request: Request, exc):
 def view(lesson, state=None, *, original=False):
     demo = DEMOS.get(lesson.content["title"], {}) if lesson.recording_id is None else {}
     localized = {} if original or not demo else DEMO_LOCALES.get(language.get(), {}).get(lesson.content["title"], {})
-    return {**demo, **lesson.content, **localized, "id": lesson.id, "recording_id": lesson.recording_id,
+    guide = STAGES.get(lesson.content["title"], {}).get("en" if original else language.get()) if demo else None
+    return {**demo, **lesson.content, **localized, "stages": guide, "id": lesson.id, "recording_id": lesson.recording_id,
             "trace": {r.field:r.public() for r in lesson.sources},
             "saved": state.saved if state else False, "step": state.step if state else None}
 
@@ -403,6 +405,7 @@ def spoken_fields(item):
     for field in ("title","description","steps","cues","knowledge","interview",
                   "answer","follow_up","practice"):
         yield from strings(item.get(field))
+    yield from spoken(item.get("stages"))
 
 
 _speech_locks = [Lock() for _ in range(64)]

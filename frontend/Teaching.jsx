@@ -1,9 +1,9 @@
 import {t,tr,locale,languageHeaders,stepLabel,Language} from './language'
 import {HandsFree} from './HandsFree'
 import {Companion} from './Conversation'
-import {ReadAloud,stopSpeech,openMicrophone} from './Narration'
+import {ReadAloud,stopSpeech,openMicrophone,useSpotlight,signLines} from './Narration'
 import React,{useEffect,useState,useRef} from 'react'
-import {Eye,Ear,Hand,Wind,Mic,Square,Star} from 'lucide-react'
+import {Eye,Ear,Hand,Wind,Mic,Square,Star,Volume2,Check,ArrowRight} from 'lucide-react'
 import {api} from './api'
 import {recordStudio} from './voiceStream'
 import {useUpdates,useQuestionFocus,refreshUpdates,VoiceReply,ReadMarker} from './Notifications'
@@ -68,18 +68,58 @@ export function Dictate({receive,text=t("Speak with Sarvam"),onBusy,interview}){
    {error&&<p role="alert">{t(error)}</p>}</>
 }
 
+const levels=[[26,12,30,14,24],[15,20,12,18,13],[6,9,6,8,6]]
+
 function Signs({values={},lesson}){
-  const [chosen,pick]=useState(null)
-  const active=values[chosen]?chosen:senses.find(k=>values[k])
-  return <div className="signs">
+  const guide=lesson?.stages
+  const [n,go]=useState(0),[mark,glow]=useState(null),[heard,hear]=useState([]),[solo,play]=useState(null)
+  const box=useRef(),last=useRef(null)
+  const turn=stage=>{go(stage);hear([])}
+  useSpotlight(next=>{
+    if(next&&next.lesson!==lesson?.id)next=null
+    const old=last.current
+    if(old?.point===next?.point&&old?.stage===next?.stage)return
+    last.current=next
+    if(old)hear(list=>[...list,old.point])
+    if(next?.stage!=null&&next.stage!==(old?old.stage:n))turn(next.stage)
+    glow(next?.point||null)
+  })
+  useEffect(()=>{
+    if(mark)box.current?.querySelector('.glowing')?.scrollIntoView({block:'nearest',
+      behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+  },[mark,n])
+  const step=guide?.steps[n]
+  const signs=step?step.signs:values
+  const shown=Object.keys(signs).filter(k=>icons[k]&&signs[k]) // Same order as the voice.
+  const state=point=>mark===point?' glowing':heard.includes(point)?' heard':''
+  function listen(point){
+    if(mark===point)return stopSpeech()
+    hear([])
+    play({id:Date.now(),line:{text:signs[point],mark:{lesson:lesson.id,point,...(guide&&{stage:n})}}})
+  }
+  return <div className="signs" ref={box}>
     <small>{t("What to notice")}</small>
-    <div>{senses.map(k=>{
+    {guide&&<><h3>{guide.question}</h3>
+      <div className="stages" role="group" aria-label={guide.question}>{guide.steps.map((s,i)=>
+        <button key={i} type="button" aria-pressed={i===n} onClick={()=>{stopSpeech();turn(i)}}>{s.label}</button>)}</div></>}
+    {shown.map(k=>{
       const Icon=icons[k]
-      return <button key={k} type="button" aria-pressed={k===active} disabled={!values[k]} onClick={()=>{stopSpeech();pick(k)}}><Icon/>{t(k)}</button>
-    })}</div>
-    <p aria-live="polite">{active?values[active]:t("Add a sign below to light up a sense.")}</p>
-    {active&&<ReadAloud lessonId={lesson?.id} text={values[active]} label={tr('Hear this sign','संकेत सुनें','Sanket sunein')}/>}
-    <OriginalClip item={lesson} field={'cues.'+active}/>
+      const row=<><span className="tile" style={k==='sight'&&step?.color?{background:step.color,color:'#fff'}:undefined}>
+          {k==='sound'&&step?<span className="bars" aria-hidden="true">{levels[n].map((h,i)=><i key={i} style={{height:h}}/>)}</span>:<Icon/>}</span>
+        <span><small>{t(k)}</small>{signs[k]}</span></>
+      return <React.Fragment key={k}>
+        {lesson?<button type="button" className={'sign'+state(k)} onClick={()=>listen(k)}>{row}{heard.includes(k)&&mark!==k?<Check/>:<Volume2/>}</button>
+          :<div className="sign">{row}</div>}
+        {lesson&&<OriginalClip item={lesson} field={'cues.'+k}/>}
+      </React.Fragment>
+    })}
+    {!shown.length&&<p>{t("Add a sign below to light up a sense.")}</p>}
+    {step&&<div className={'meaning'+(n===guide.steps.length-1?' ready':'')} aria-live={mark?'off':'polite'}>
+      <p className={state('means')}>{step.means}</p>
+      <p className={'act'+state('act')}><ArrowRight/>{step.act}</p>
+    </div>}
+    {lesson&&<ReadAloud lessonId={lesson.id} text={signLines(lesson)} label={guide?tr('Hear the change','बदलाव सुनें','Badlaav sunein'):tr('Hear the signs','संकेत सुनें','Sanket sunein')}/>}
+    {solo&&<div className="solo"><ReadAloud key={solo.id} auto lessonId={lesson.id} text={[solo.line]}/></div>}
   </div>
 }
 

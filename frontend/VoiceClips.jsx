@@ -1,5 +1,6 @@
 import React from 'react'
 import {tr,t} from './language'
+import {spotlight} from './Narration'
 
 export const clipPath=(item,field)=>item?.clips?.[field]?'/api/lessons/'+item.id+'/clips/'+field:null
 
@@ -8,16 +9,31 @@ function time(frame){
   return Math.floor(seconds/60)+':'+(seconds%60).toFixed(2).padStart(5,'0')
 }
 
-function Clip({clip,src,autoPlay=false}){
+const quiet=()=>spotlight(null)
+
+// The whole recording. A sign glows while the elder is speaking its approved words.
+export function OriginalRecording({item,src}){
+  const follow=e=>{
+    const frame=e.target.currentTime*16000
+    const spoken=!e.target.paused&&Object.entries(item.clips||{}).find(([field,clip])=>
+      field.startsWith('cues.')&&!clip.turn&&clip.start<=frame&&frame<clip.end)
+    spotlight(spoken?{lesson:item.id,point:spoken[0].slice(5)}:null)
+  }
+  return <audio controls src={src} onTimeUpdate={follow} onPause={quiet} onEnded={quiet}/>
+}
+
+function Clip({clip,src,autoPlay=false,mark}){
+  const glow=mark&&{onTimeUpdate:e=>{if(!e.target.paused)spotlight(mark)},onPause:quiet,onEnded:quiet}
   return <section className="originalClip">
     <small>{clip.turn?tr('Answer','जवाब','Jawaab')+' '+clip.turn:t('Original voice')} · {time(clip.start)} – {time(clip.end)}</small>
-    <audio controls preload="none" src={src} autoPlay={autoPlay}/>
+    <audio controls preload="none" src={src} autoPlay={autoPlay} {...glow}/>
   </section>
 }
 
 export function OriginalClip({item,field,autoPlay}){
   const src=clipPath(item,field)
-  return src?<Clip key={src} src={src} clip={item.clips[field]} autoPlay={autoPlay}/>:null
+  return src?<Clip key={src} src={src} clip={item.clips[field]} autoPlay={autoPlay}
+    mark={field.startsWith('cues.')?{lesson:item.id,point:field.slice(5)}:undefined}/>:null
 }
 
 function label(field){
