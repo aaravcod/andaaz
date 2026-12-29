@@ -169,8 +169,10 @@ dialog.liveVoice{width:min(92%,460px);padding:28px;border-radius:24px;background
 .language{border:1px solid #cad3c6;border-radius:24px;color:#174b40;background:#fffcf5;padding:9px 10px;cursor:pointer;font:inherit;font-size:14px}
 .accountTitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
 .accountTitle strong{margin:0}
-html:is(:lang(hi),:lang(ta),:lang(bn)) :is(h1,h2,h3,b,small){line-height:1.35;letter-spacing:normal}
-html:is([lang=hi],[lang=ta],[lang=bn]) small{text-transform:none;font-size:14px}
+.profile .detectSpeech{display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-size:14px;line-height:1.5}
+.profile .detectSpeech input{width:auto;flex:none;margin-top:4px;accent-color:#174b40}
+html:not([lang=en]) :is(h1,h2,h3,b,small){line-height:1.35;letter-spacing:normal}
+html:not([lang=en],[lang=hi-Latn]) small{text-transform:none;font-size:14px}
 @media(max-width:1080px){.bar,nav{gap:9px}.profile span{display:none}.bar button{font-size:13px}}
 @media(max-width:900px){.bar{flex-wrap:wrap;height:auto;padding-top:10px}.bar strong{margin-right:auto}nav{order:5;width:100%;height:48px;justify-content:space-around}}
 @media(max-width:580px){.bar{gap:4px}.bar .language{font-size:12px;padding:7px 4px;max-width:83px}.bar strong{font-size:19px}.bar strong svg{width:22px}.bar .green{padding:9px;font-size:12px}.profile summary{padding:7px 11px}.bar>button:not(.green){padding:4px}}

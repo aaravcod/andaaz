@@ -24,6 +24,58 @@ from sqlalchemy.orm import Session
 from .auth import COOKIE, DB, User, digest
 from .db import HERE, Account, Delivery, EmailAlert, LoginSession, Notification, PushDevice
 from .languages import language
+from .announcements import LINES
+
+VERIFICATION = {
+    "as": [
+        "ইমেইল প্ৰমাণীকৰণ",
+        "আপোনাৰ Andaaza কোডটো হ'ল {code}। ই ১০ মিনিটত ম্যাদ উকলি যাব। যদি আপুনি সতৰ্কবাণীৰ বাবে অনুৰোধ কৰা নাছিল, তেন্তে ইয়াক আওকাণ কৰক।"
+    ],
+    "gu": [
+        "ઈમેલ ચકાસણી",
+        "તમારો Andaaza કોડ {code} છે. તે 10 મિનિટમાં સમાપ્ત થઈ જશે. જો તમે એલર્ટની વિનંતી ન કરી હોય તો આને અવગણો."
+    ],
+    "kn": [
+        "ಇಮೇಲ್ ಪರಿಶೀಲನೆ",
+        "ನಿಮ್ಮ Andaaza ಕೋಡ್ {code} ಆಗಿದೆ. ಇದು 10 ನಿಮಿಷಗಳಲ್ಲಿ ಮುಕ್ತಾಯಗೊಳ್ಳುತ್ತದೆ. ನೀವು ಎಚ್ಚರಿಕೆಗಳನ್ನು ಕೇಳದಿದ್ದರೆ ಇದನ್ನು ನಿರ್ಲಕ್ಷಿಸಿ."
+    ],
+    "ml": [
+        "ഇമെയിൽ പരിശോധന",
+        "നിങ്ങളുടെ Andaaza കോഡ് {code} ആണ്. ഇത് 10 മിനിറ്റിനുള്ളിൽ അവസാനിക്കും. നിങ്ങൾ അലർട്ടുകൾ ആവശ്യപ്പെട്ടിട്ടില്ലെങ്കിൽ ഇത് അവഗണിക്കുക."
+    ],
+    "mr": [
+        "ईमेल पडताळणी",
+        "तुमचा Andaaza कोड {code} आहे. तो १० मिनिटांत कालबाह्य होईल. जर तुम्ही अलर्टची विनंती केली नसेल तर याकडे दुर्लक्ष करा."
+    ],
+    "or": [
+        "ଇମେଲ୍ ଯାଞ୍ଚ",
+        "ଆପଣଙ୍କର Andaaza କୋଡ୍ ହେଉଛି {code}। ଏହା ୧୦ ମିନିଟରେ ଶେଷ ହୋଇଯିବ। ଯଦି ଆପଣ ଆଲର୍ଟ ପାଇଁ ଅନୁରୋଧ କରିନାହାଁନ୍ତି, ତେବେ ଏହାକୁ ଅଣଦେଖା କରନ୍ତୁ।"
+    ],
+    "pa": [
+        "ਈਮੇਲ ਵੈਰੀਫਿਕੇਸ਼ਨ",
+        "ਤੁਹਾਡਾ Andaaza ਕੋਡ {code} ਹੈ। ਇਹ 10 ਮਿੰਟਾਂ ਵਿੱਚ ਖਤਮ ਹੋ ਜਾਵੇਗਾ। ਜੇਕਰ ਤੁਸੀਂ ਅਲਰਟ ਦੀ ਮੰਗ ਨਹੀਂ ਕੀਤੀ ਸੀ ਤਾਂ ਇਸਨੂੰ ਨਜ਼ਰਅੰਦਾਜ਼ ਕਰ ਦਿਓ।"
+    ],
+    "te": [
+        "ఈమెయిల్ ధృవీకరణ",
+        "మీ Andaaza కోడ్ {code}. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. మీరు అలర్ట్‌లను అడగకపోతే దీన్ని పట్టించుకోకండి."
+    ]
+}
+
+ALERT_FOOTER = {
+    "en": "Open Andaaza to read it or change alerts.",
+    "hi": "पढ़ने या सूचनाएँ बदलने के लिए Andaaza खोलें।",
+    "hinglish": "Padhne ya alerts badalne ke liye Andaaza kholein.",
+    "ta": "படிக்க அல்லது அறிவிப்புகளை மாற்ற Andaaza திறக்கவும்.",
+    "bn": "পড়তে বা বিজ্ঞপ্তি বদলাতে Andaaza খুলুন।",
+    "te": "దీన్ని చదవడానికి లేదా అలర్ట్‌లను మార్చడానికి Andaazaను తెరవండి.",
+    "mr": "ते वाचण्यासाठी किंवा अलर्ट बदलण्यासाठी Andaaza उघडा.",
+    "gu": "તેને વાંચવા અથવા એલર્ટ બદલવા માટે Andaaza ખોલો.",
+    "kn": "ಅದನ್ನು ಓದಲು ಅಥವಾ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಬದಲಾಯಿಸಲು Andaaza ಅನ್ನು ತೆರೆಯಿರಿ.",
+    "ml": "ഇത് വായിക്കാനോ അലർട്ടുകൾ മാറ്റാനോ Andaaza തുറക്കുക.",
+    "pa": "ਇਸਨੂੰ ਪੜ੍ਹਨ ਜਾਂ ਅਲਰਟ ਬਦਲਣ ਲਈ ਆਂਦਾਜ਼ਾ ਖੋਲ੍ਹੋ।",
+    "or": "ଏହାକୁ ପଢ଼ିବା କିମ୍ବା ଆଲର୍ଟ ପରିବର୍ତ୍ତନ କରିବା ପାଇଁ Andaaza ଖୋଲନ୍ତୁ।",
+    "as": "ইয়াক পঢ়িবলৈ বা এলাৰ্ট সলনি কৰিবলৈ Andaaza খোলক।"
+}
 
 router = APIRouter(prefix="/api/alerts")
 settings = {**dotenv_values(HERE.parent / ".env"), **os.environ}
@@ -95,8 +147,11 @@ def request_code(db:DB,user:User):
     db.add(row)
     db.commit()
     try:
-        mail(user.email,"Andaaza email verification",
-             f"Your Andaaza code is {code}. It expires in 10 minutes. Ignore this if you did not request alerts.")
+        subject, template = VERIFICATION.get(row.locale, (
+            "Email verification",
+            "Your Andaaza code is {code}. It expires in 10 minutes. Ignore this if you did not request alerts."
+        ))
+        mail(user.email, "Andaaza " + subject, template.replace("{code}", code))
     except Exception:
         raise HTTPException(503,"Could not send the email. Check the mail server settings.") from None
 
@@ -193,16 +248,10 @@ def send(db,job):
         dest = db.get(EmailAlert,user.id)
         if not dest or not dest.enabled:
             return
-    messages = {
-        "en": ("A learner sent you a question.", "Your teacher answered your question."),
-        "ta": ("ஒரு மாணவர் கேள்வி அனுப்பியுள்ளார்.", "உங்கள் ஆசிரியர் பதிலளித்துள்ளார்."),
-        "bn": ("একজন শিক্ষার্থী প্রশ্ন পাঠিয়েছেন।", "আপনার শিক্ষক উত্তর দিয়েছেন।"),
-        "hi": ("एक विद्यार्थी ने सवाल भेजा है।", "आपके शिक्षक ने जवाब दिया है।"),
-        "hinglish": ("Ek learner ne sawaal bheja hai.", "Aapke teacher ne jawaab diya hai.")}
-    body = messages[dest.locale][notice.kind=="reply"]
+    body = LINES[notice.kind][dest.locale]
     if not job.device:
         link = (settings.get("APP_URL") or "http://127.0.0.1:8000").rstrip("/")+"/#notifications"
-        mail(user.email,"Andaaza · "+body,body+"\n\nOpen Andaaza to read it or change alerts.\n"+link)
+        mail(user.email,"Andaaza · "+body,body+"\n\n"+ALERT_FOOTER[dest.locale]+"\n"+link)
         return
     push(dest,notice.id,body)
 

@@ -103,7 +103,7 @@ export function Companion({lesson,thread,onSent,Dictate}){
     <small><MessageCircle/>{t("Lesson companion")}</small>
     <p className="note">{t("Ask Sarvam to find the teacher’s words in this lesson. Questions stay out of the inbox until you send them to the teacher.")}</p>
     <HandsFree lessonId={lesson.id} label={t("Hands-free conversation")} disabled={busy||listening}
-      prompt={locale==='ta'?`${lesson.title} பற்றி என்ன தெரிந்துகொள்ள விரும்புகிறீர்கள்?`:locale==='bn'?`${lesson.title} সম্পর্কে কী জানতে চান?`:tr('What would you like to know about '+lesson.title+'?',lesson.title+' के बारे में क्या जानना चाहते हैं?',lesson.title+' ke baare mein kya jaanna chahte hain?')}
+      prompt={t('What would you like to know about {title}?').replace('{title}',()=>lesson.title)}
       notice={t("Ask follow-up questions out loud.")} respond={answer}/>
     <div aria-live="polite">{chat.map((entry,i)=><div className="turn" key={i} ref={last}>
       <h4>{entry.question}</h4>

@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: andaaza
+      POSTGRES_DB: andaaza
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a URL-safe POSTGRES_PASSWORD for this new container database}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U andaaza"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8000"
+    environment:
+      DATABASE_URL: postgresql://andaaza:${POSTGRES_PASSWORD}@db:5432/andaaza
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      APP_URL: http://127.0.0.1:8080
+    volumes:
+      - keys:/data
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  postgres:
+  keys:

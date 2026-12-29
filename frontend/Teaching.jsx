@@ -202,10 +202,16 @@ function Practice({lesson,elder}){
     }
   }
   function recognise(text){
-    const clean=text.toLowerCase().replace(/[.,!?।]/g,'').trim()
-    const index=['one','1','option one','option 1','एक','१','ek','option ek','विकल्प एक','ஒன்று','ஒன்னு','முதல் விருப்பம்','௧','এক','১','প্রথম বিকল্প'].includes(clean)?0:
-      ['two','2','option two','option 2','दो','२','do','option do','विकल्प दो','இரண்டு','ரெண்டு','இரண்டாவது விருப்பம்','௨','দুই','২','দ্বিতীয় বিকল্প'].includes(clean)?1:
-      choices.findIndex(c=>c.toLowerCase().replace(/[.,!?।]/g,'').trim()===clean)
+    const normalize=value=>value.normalize('NFC').toLowerCase().replace(/[.,!?।॥]/g,'').trim()
+    const clean=normalize(text)
+    const spoken=[
+      ['one','1','option one','option 1','एक','१','ek','option ek','विकल्प एक','ஒன்று','ஒன்னு','முதல் விருப்பம்','௧','এক','১','প্রথম বিকল্প',
+       'ఒకటి','౧','पहिला','એક','૧','ಒಂದು','೧','ഒന്ന്','൧','ਇੱਕ','ਇਕ','੧','ଏକ','୧'],
+      ['two','2','option two','option 2','दो','२','do','option do','विकल्प दो','இரண்டு','ரெண்டு','இரண்டாவது விருப்பம்','௨','দুই','২','দ্বিতীয় বিকল্প',
+       'రెండు','౨','दोन','दुसरा','બે','૨','ಎರಡು','೨','രണ്ട്','൨','ਦੋ','੨','ଦୁଇ','୨']
+    ]
+    const number=spoken.findIndex(words=>words.some(word=>normalize(word)===clean))
+    const index=number>=0?number:choices.findIndex(c=>normalize(c)===clean)
     show(t('You said')+' “'+text+'”'+(index<0?tr('. Say one or two, or choose below.','। एक या दो कहें या नीचे चुनें।','. Ek ya do bolein ya neeche chunein.') : ''))
     if(index>=0)answer(choices[index])
   }

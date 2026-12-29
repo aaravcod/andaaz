@@ -14,7 +14,7 @@ from websockets.exceptions import WebSocketException
 
 from . import auth, sarvam, voice
 from .db import Recording
-from .languages import speech_locale, LANGUAGES, command
+from .languages import input_locale, LANGUAGES, command
 
 RATE = 16000
 MAX_SECONDS = 300
@@ -47,8 +47,8 @@ def identity(ws, capture, expected=None, audio=None, text=None, interview=None):
         return {"id": recording.id, "transcript": text, "draft": None}
 
 
-def upstream(locale):
-    params = urlencode(dict(language_code="auto" if locale=="en" else speech_locale(locale),
+def upstream(locale, detect=False):
+    params = urlencode(dict(language_code=input_locale(locale, realtime=True, detect=detect),
                             mode="translit" if locale=="hinglish" else "transcribe",
                             model="saaras:v4", encoding="linear16", sample_rate=RATE,
                             timestamp_granularity="word",stream_type="fast", silence_duration_ms=650))
@@ -126,7 +126,7 @@ async def stream(ws: WebSocket, mode: str, locale: str = "en",
         if not sarvam.configured():
             raise ValueError("No key")
         async with asyncio.timeout(MAX_SECONDS+45):
-            async with upstream(locale) as provider:
+            async with upstream(locale, detect=ws.query_params.get("detect")=="1") as provider:
                 text = await relay(ws, provider, audio)
         if not text:
             raise ValueError("No speech")

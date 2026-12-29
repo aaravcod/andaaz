@@ -1,0 +1,47 @@
+name: andaaza-staging
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: stage
+      POSTGRES_DB: andaaza_stage
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres
+    volumes:
+      - database:/var/lib/postgresql/data
+    secrets: [postgres]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stage -d andaaza_stage"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [database]
+  app:
+    build: .
+    command: ["python","-m","uvicorn","backend.staging:application","--host","0.0.0.0","--port","8000","--no-access-log","--no-proxy-headers"]
+    environment:
+      APP_URL: ${STAGE_URL:-https://staging.invalid}
+    depends_on:
+      db:
+        condition: service_healthy
+    secrets: [postgres,access,sarvam]
+    volumes:
+      - keys:/data
+    networks: [database,web]
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel","--no-autoupdate","--protocol","http2","--url","http://app:8000"]
+    networks: [web]
+networks:
+  database:
+    internal: true
+  web:
+volumes:
+  database:
+  keys:
+secrets:
+  postgres:
+    file: .staging/postgres.txt
+  access:
+    file: .staging/access.txt
+  sarvam:
+    environment: SARVAM_API_KEY

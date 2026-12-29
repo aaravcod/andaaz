@@ -2,6 +2,7 @@ from contextvars import ContextVar
 from functools import lru_cache
 from copy import deepcopy
 import json
+import unicodedata
 
 from fastapi import HTTPException
 
@@ -10,13 +11,50 @@ LANGUAGES = {
     "en": "English",
     "ta": "natural conversational Tamil in Tamil script",
     "bn": "natural conversational Bengali in Bengali script",
+    "te": "conversational Telugu in Telugu script",
+    "mr": "conversational Marathi in Devanagari script",
+    "gu": "conversational Gujarati in Gujarati script",
+    "kn": "conversational Kannada in Kannada script",
+    "ml": "conversational Malayalam in Malayalam script",
+    "pa": "conversational Punjabi in Gurmukhi script",
+    "or": "conversational Odia in Odia script",
+    "as": "conversational Assamese in Assamese script (অসমীয়া, use ৰ and ৱ where appropriate, avoid Bengali wording)",
     "hi": "natural Hindi in Devanagari script",
     "hinglish": "conversational Hinglish mixing Hindi and English, written entirely in Roman (Latin) script",
 }
 
 
-def speech_locale(locale):
+detect_speech = ContextVar("detect_speech", default=False)
+
+
+def speech_locale(locale, *, realtime=False):
+    # Odia uses different identifiers in Saaras realtime and REST/Bulbul.
+    if locale == "or" and not realtime:
+        return "od-IN"
     return ("hi" if locale == "hinglish" else locale) + "-IN"
+
+
+def input_locale(locale, *, realtime=False, detect=False):
+    if detect or locale == "en":
+        return "auto" if realtime else "unknown"
+    return speech_locale(locale, realtime=realtime)
+
+
+# Match only complete utterances so a lesson containing a command is preserved.
+REGIONAL_COMMANDS = {
+    "repeat": ("మళ్ళీ చెప్పండి", "మళ్లీ చెప్పండి", "पुन्हा सांगा", "ફરી કહો", "ಮತ್ತೆ ಹೇಳಿ",
+               "വീണ്ടും പറയൂ", "ਦੁਬਾਰਾ ਦੱਸੋ", "ਪਹਿਲਾਂ ਵਾਲਾ ਫਿਰ ਦੱਸੋ", "ପୁଣି କୁହନ୍ତୁ", "আকৌ কওক"),
+    "pause": ("కాసేపు ఆగండి", "थोडं थांबा", "થોડી વાર થોભો", "ಸ್ವಲ್ಪ ಕಾಯಿರಿ",
+              "അൽപ്പം കാത്തിരിക്കൂ", "ਥੋੜ੍ਹਾ ਰੁਕੋ", "ଟିକେ ଅପେକ୍ଷା କରନ୍ତୁ", "অলপ ৰওক"),
+    "stop": ("ఆపండి", "बंद करा", "બંધ કરો", "ನಿಲ್ಲಿಸಿ", "നിർത്തൂ", "ਬੰਦ ਕਰੋ", "ବନ୍ଦ କରନ୍ତୁ", "বন্ধ কৰক"),
+}
+
+
+def normalized(text):
+    return " ".join(unicodedata.normalize("NFC", text).lower().strip().rstrip(".,!?।॥").split())
+
+
+REGIONAL_ACTIONS = {normalized(word): action for action, words in REGIONAL_COMMANDS.items() for word in words}
 
 
 def instruction():
@@ -26,7 +64,9 @@ def instruction():
 
 
 def command(text):
-    phrase = " ".join(text.lower().strip().rstrip(".,!?।").split())
+    phrase = normalized(text)
+    if phrase in REGIONAL_ACTIONS:
+        return REGIONAL_ACTIONS[phrase]
     for action, words in {
         "stop": ("stop", "stop conversation", "end conversation", "बस", "बंद करो", "बन्द करो", "band karo", "bas", "बात बंद करो", "स्टॉप", "நிறுத்து", "நிறுத்துங்கள்", "போதும்", "বন্ধ করুন", "বন্ধ করো", "থামুন"),
         "pause": ("pause", "pause conversation", "रुको", "रुकिए", "ruko", "rukiye", "पॉज़", "இடைநிறுத்து", "காத்திருங்கள்", "একটু থামুন", "অপেক্ষা করুন"),

@@ -1,4 +1,4 @@
-import {locale} from './language'
+import {locale,detectSpeech} from './language'
 import {openMicrophone} from './Narration'
 import micUrl from './mic-worklet.js?url'
 
@@ -33,6 +33,7 @@ export function liveSocket(mode,display,signal,interview){
   const url=new URL('/api/voice/'+mode,location.href)
   url.protocol=location.protocol==='https:'?'wss:':'ws:'
   url.searchParams.set('locale',locale)
+  if(detectSpeech())url.searchParams.set('detect','1')
   if(interview){
     url.searchParams.set('recording',interview.id)
     url.searchParams.set('index',interview.index)

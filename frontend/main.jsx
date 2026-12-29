@@ -1,5 +1,5 @@
 import {ReadAloud,LessonNarration,stopSpeech} from './Narration'
-import {t,tr,locale,languageHeaders,stepLabel,Language} from './language'
+import {t,tr,locale,languageHeaders,stepLabel,Language,SpeechPreference} from './language'
 import React,{useState,useRef,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Bookmark,Compass,BookOpen,Mic,Search,Play,Flower,Clock,Star,X,ArrowRight,Leaf,Spool,CookingPot,Amphora,LayoutGrid} from 'lucide-react'
@@ -96,9 +96,10 @@ function App({user,logout}){
  <button aria-label={t("Search lessons")} onClick={()=>{if(page==='Questions')go('Explore');toggle(!show);search('')}}>{show?<X/>:<Search/>}</button>
   {elder&&<button className="green" onClick={()=>open()}><Mic/>{t("Share a skill")}</button>}
  <details className="profile"><summary>{user.name.slice(0,1).toUpperCase()}<span>{elder?t("Elder"):t("Learner")}</span></summary>
- <section><b>{user.name}</b><p>{user.email}</p><Recovery/><button onClick={logout}>{t("Log out")}</button></section></details></div></header>
+ <section><b>{user.name}</b><p>{user.email}</p><SpeechPreference/><Recovery/><button onClick={logout}>{t("Log out")}</button></section></details></div></header>
  <main className="wrap">
  {alert}
+ {locale==='as'&&<p className="note" role="note">লিখিত পাঠ আৰু প্ৰশ্ন অসমীয়াত। স্বয়ংক্ৰিয় কণ্ঠপাঠ ইংৰাজীত শুনিব। মূল ৰেকৰ্ডিং সলনি নহয়।</p>}
  {page==='Questions'?<Inbox target={target} notices={feed.data?.items}/>:<>
  {show&&<input autoFocus maxLength={160} placeholder={t("Search skills or teachers")} value={q} onChange={e=>search(e.target.value)}/>}
  {home&&<div className="hero"><div className="intro">
@@ -143,6 +144,7 @@ function App({user,logout}){
      window.scrollTo(0,0)
    }}/> : l&&<section>
      {alert}
+ {locale==='as'&&<p className="note" role="note">লিখিত পাঠ আৰু প্ৰশ্ন অসমীয়াত। স্বয়ংক্ৰিয় কণ্ঠপাঠ ইংৰাজীত শুনিব। মূল ৰেকৰ্ডিং সলনি নহয়।</p>}
      <small>{n===3?t("Lesson complete"):stepLabel(n+1)}</small><h2>{l.title}</h2>
      {elder&&original.editable&&!translation&&<EditLesson key={l.id+'-'+l.version} lesson={original}
        update={updated=>setItems(prev=>prev.map(x=>x.id===updated.id?updated:x))}/>}

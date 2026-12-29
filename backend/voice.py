@@ -120,13 +120,13 @@ def previews(recording):
             a,b = ref["start"],ref["end"]
             # Omitted punctuation at the end of a quote is harmless. Never
             # include extra letters from a word extending beyond the quote.
-            if b<len(take.transcript) and re.match(r"[\w\u0900-\u09ff\u0b80-\u0bff]",take.transcript[b]):
+            if b<len(take.transcript) and re.match(r"[\w\u0900-\u0d7f]",take.transcript[b]):
                 continue
             span = bounds(words,a,b,take.frames)
             if not span:
                 continue
             tail = next((y for x,y,_,_ in words if x<b<=y),None)
-            if not tail or re.search(r"[\w\u0900-\u09ff\u0b80-\u0bff]",take.transcript[b:tail]):
+            if not tail or re.search(r"[\w\u0900-\u0d7f]",take.transcript[b:tail]):
                 continue
             out[key] = dict(turn=take.turn, start=span[0], end=span[1], quote=ref["quote"])
     return out

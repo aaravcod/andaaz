@@ -1,6 +1,7 @@
-import {languageHeaders} from './language'
+import {languageHeaders,detectSpeech} from './language'
 export async function api(path, method = 'GET', data, signal, interview) {
   const headers = {...languageHeaders,'X-Andaaza': '1'}
+  if(detectSpeech())headers['X-Andaaza-Detect-Speech']='1'
   if(interview){
     headers['X-Interview-Session']=interview.id
     headers['X-Interview-Index']=interview.index
