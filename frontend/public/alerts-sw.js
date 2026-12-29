@@ -1,6 +1,10 @@
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()))
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))
+
 self.addEventListener('push', event => {
   const data=event.data?.json() || {}
   event.waitUntil(self.registration.showNotification('Andaaza', {
+    icon:'/notification.png',
     body:data.body || 'Open Andaaza to check your notifications.',
     tag:'andaaza-'+data.id
   }))

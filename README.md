@@ -84,11 +84,11 @@ per learner per lesson and optional comments without account information.
 The bell shows new questions and replies from the time notifications were
 enabled. Visible pages check every four seconds and on focus. Read status
 follows your account. Open an alert, mark it read beside the question, or
-mark all as read. Open **Push and email alerts** under the bell to opt in
-to either channel. Elders receive new question alerts, learners receive
+mark all as read. Open **Background notifications** under the bell to opt in
+to browser push. Elders receive new question alerts, learners receive
 reply alerts. Both omit the question, transcript and recording.
 
-**Voice announcements** are optional and independent of push and email.
+**Voice announcements** are optional and independent of push.
 Under the bell, enable **Voice announcements** to hear a short Sarvam Bulbul
 message for unread questions or replies, including any waiting when you
 enable it. Open Andaaza in a visible tab. Speech waits for the microphone
@@ -99,21 +99,14 @@ playback receipts and the generic clips in each language. No question or
 answer text is sent for these announcements.
 
 **Background delivery** requires the Python server and PostgreSQL running.
-The server queues deliveries with the question or reply, checks every three
+On Vercel, delivery runs after a question or reply and retries on inbox requests.
+The local server queues deliveries with the question or reply, checks every three
 seconds and attempts delivery up to five times. Push needs browser permission
 on localhost or HTTPS. It works with the tab closed where browser and OS
 settings allow. Signing out or session expiry stops that browser's alerts.
 Enable it again after login. Keep the generated private key
 `backend/.vapid.pem` private and backed up. Changing it requires resubscription.
 Set VAPID_SUBJECT to your contact mailto address before deployment.
-
-**Email setup** uses the SMTP settings in `.env.example`. Copy those settings
-to `.env`, uncomment and fill them with your provider's values. Use
-`starttls` on port 587 or `ssl` on 465 as directed by your provider. Set
-APP_URL to the address your recipients use. The local address only works
-on this computer. Restart the server. In the bell settings request a
-six-digit code, then enter it within ten minutes to enable account-wide
-email. Use the same settings to disable alerts.
 
 Elders can record up to 60 seconds, listen back and correct Sarvam's
 transcript. The saved recording stays private until the elder checks the

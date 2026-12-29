@@ -212,7 +212,8 @@ def check(page, live=False, duration=1300):
     login("Admin")
     expect(page.get_by_text("Admin dashboard")).to_be_visible()
     expect(page.locator(".stats")).to_contain_text("1 learner · 1 elder")
-    page.get_by_role("navigation").get_by_text("Questions").click()
+    page.locator(".quick").get_by_text("Waiting for elders").click()
+    expect(page.get_by_label("Filter")).to_have_value("Pending")
     button("Prioritize").click()
     expect(button("Remove priority")).to_be_visible()
     button("Log out").click()
@@ -272,77 +273,67 @@ def check(page, live=False, duration=1300):
 
 
 def check_alerts(context,live):
-    import re
-    from .alert_check import capture_mail
     origin="http://127.0.0.1:8484"
-    with capture_mail() as messages:
-        context.grant_permissions(["notifications"],origin=origin)
-        page=context.new_page()
-        page.set_viewport_size({"width":375,"height":812})
-        page.set_default_timeout(10000)
-        context.request.post(origin+"/api/auth/signup",headers={"X-Andaaza":"1"},
-            data=dict(name="Test learner",email="test@example.com",role="learner",password="testing accounts only"))
-        page.goto(origin+"/#notifications")
-        page.get_by_text("Push and email alerts").click()
-        def click(text):
-            page.get_by_role("button",name=text,exact=True).click()
-        click("Send verification code")
-        field=page.locator(".alertSettings input")
-        field.wait_for()
-        field.fill(re.search(r"\b\d{6}\b",messages[0].get_content())[0])
-        click("Verify and enable")
-        click("Turn off email")
-        expect(page.get_by_text("Send verification code")).to_be_visible()
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        if live:
-            click("Enable push")
-            page.wait_for_selector('.alertSettings [role=alert],.alertSettings button:has-text("Turn off push")',timeout=45000)
-            if page.locator('.alertSettings [role=alert]').count():
-                raise AssertionError(page.locator('.alertSettings [role=alert]').inner_text())
-        page.evaluate("async()=>{await navigator.serviceWorker.register('/alerts-sw.js');await navigator.serviceWorker.ready}")
-        worker=context.service_workers[0]
-        page.close()
+    context.grant_permissions(["notifications"],origin=origin)
+    page=context.new_page()
+    page.set_viewport_size({"width":375,"height":812})
+    page.set_default_timeout(10000)
+    context.request.post(origin+"/api/auth/signup",headers={"X-Andaaza":"1"},
+        data=dict(name="Test learner",email="test@example.com",role="learner",password="testing accounts only"))
+    page.goto(origin+"/#notifications")
+    page.get_by_text("Background notifications").click()
+    def click(text):
+        page.get_by_role("button",name=text,exact=True).click()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    if live:
+        click("Enable push")
+        page.wait_for_selector('.alertSettings [role=alert],.alertSettings button:has-text("Turn off push")',timeout=45000)
+        if page.locator('.alertSettings [role=alert]').count():
+            raise AssertionError(page.locator('.alertSettings [role=alert]').inner_text())
+    page.evaluate("async()=>{await navigator.serviceWorker.register('/alerts-sw.js');await navigator.serviceWorker.ready}")
+    worker=context.service_workers[0]
+    page.close()
+    worker.evaluate("""async()=>{
+      const event=new PushEvent('push',{data:JSON.stringify({id:42,body:'Test alert'})})
+      let pending
+      event.waitUntil=p=>{pending=p}
+      self.dispatchEvent(event)
+      await pending
+      const notes=await self.registration.getNotifications()
+      if(!notes.some(n=>n.body==='Test alert')) throw Error('Missing background notification')
+      notes.forEach(n=>n.close())
+    }""")
+    print("Mobile settings, simulated push with the tab closed passed.")
+    if live:
+        from . import alerts
+        from .db import PushDevice
+        from sqlalchemy import select
+        from sqlalchemy.orm import Session
+        from pywebpush import WebPushException
+        with Session(app.state.engine) as db:
+            device=db.scalars(select(PushDevice)).one()
+            try:
+                alerts.push(device,43,"Andaaza delivery test")
+            except WebPushException as exc:
+                raise AssertionError(getattr(exc.response,"status_code",None)) from None
+        print("Chrome push provider accepted the test alert.")
         worker.evaluate("""async()=>{
-          const event=new PushEvent('push',{data:JSON.stringify({id:42,body:'Test alert'})})
-          let pending
-          event.waitUntil=p=>{pending=p}
-          self.dispatchEvent(event)
-          await pending
-          const notes=await self.registration.getNotifications()
-          if(!notes.some(n=>n.body==='Test alert')) throw Error('Missing background notification')
-          notes.forEach(n=>n.close())
+          for(let i=0;i<60;i++){
+            const notes=await self.registration.getNotifications()
+            if(notes.some(n=>n.body==='Andaaza delivery test')){
+              notes.forEach(n=>n.close())
+              return
+            }
+            await new Promise(resolve=>setTimeout(resolve,300))
+          }
+          throw Error('Background delivery timed out')
         }""")
-        print("Mobile settings, local inbox verification, opt-out and simulated push with the tab closed passed.")
-        if live:
-            from . import alerts
-            from .db import PushDevice
-            from sqlalchemy import select
-            from sqlalchemy.orm import Session
-            from pywebpush import WebPushException
-            with Session(app.state.engine) as db:
-                device=db.scalars(select(PushDevice)).one()
-                try:
-                    alerts.push(device,43,"Andaaza delivery test")
-                except WebPushException as exc:
-                    raise AssertionError(getattr(exc.response,"status_code",None)) from None
-            print("Chrome push provider accepted the test alert.")
-            worker.evaluate("""async()=>{
-              for(let i=0;i<60;i++){
-                const notes=await self.registration.getNotifications()
-                if(notes.some(n=>n.body==='Andaaza delivery test')){
-                  notes.forEach(n=>n.close())
-                  return
-                }
-                await new Promise(resolve=>setTimeout(resolve,300))
-              }
-              throw Error('Background delivery timed out')
-            }""")
-            page=context.new_page()
-            page.goto(origin+"/#notifications")
-            page.get_by_text("Push and email alerts").click()
-            click("Turn off push")
-            expect(page.get_by_text("Enable push")).to_be_visible()
-            print("Live Web Push delivered with the app tab closed. Browser opt-out passed.")
+        page=context.new_page()
+        page.goto(origin+"/#notifications")
+        page.get_by_text("Background notifications").click()
+        click("Turn off push")
+        expect(page.get_by_text("Enable push")).to_be_visible()
+        print("Live Web Push delivered with the app tab closed. Browser opt-out passed.")
 
 
 def check_library(browser):

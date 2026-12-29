@@ -8,7 +8,7 @@ Node is used for frontend builds only. The existing interface uses custom CSS.
 
 | Stage | Status | What works and what remains |
 | --- | --- | --- |
-| 1. Portals, API and database | Working locally | Elder and learner signup, login, logout and server-side permissions. One role per email. One-time recovery keys can be created in advance. Optional email alerts verify the address. Signup itself does not require mailbox verification. |
+| 1. Portals, API and database | Working locally | Elder and learner signup, login, logout and server-side permissions. One role per email. One-time recovery keys can be created in advance. Signup itself does not require mailbox verification. |
 | 2. Capture and transcription | Working locally | The studio supports five-minute recordings, local preview or live Saaras v4 captions. Hands-free streams detected speech through a FastAPI WebSocket. Opening turns allow five minutes, later turns one minute. Audio and finalized opening transcripts persist together. Replies and TTS still follow turn boundaries. |
 | 3. Follow-up interview | Working locally, five follow-ups | Sarvam asks up to five adaptive questions. Bulbul reads prompts automatically in hands-free mode or on request. Elders can dictate, correct or type responses, resume saved turns and select which answers to publish. Hands-free mode detects speech during AI playback and cancels queued audio on interruption. |
 | 4. Lesson extraction | Working locally | Sarvam extracts steps, sensory cues, prerequisites, tips, examples, decisions, mistakes and warnings. The final interview answer triggers a rebuild. Published quotes point to the original transcript or interview answer and character range. Elder edits are labelled. Timestamped excerpts are available when word alignment succeeds. |
@@ -17,7 +17,7 @@ Node is used for frontend builds only. The existing interface uses custom CSS.
 | 7. Grounded learner questions | Working locally | The companion uses published steps, signs, interviews, practice feedback, the latest 12 approved replies and up to six older matches. The last three learner questions help resolve follow-ups. Missing evidence offers a teacher handoff. Source relevance is model-selected and may be imperfect. |
 | 8. Narration | Working locally | Bulbul v4 Flash reads lessons, prompts, translated evidence, practice, drafts, inbox replies and admin reviews. Optional voice announcements for elders and learners play in a visible tab. PostgreSQL caches published narration and generic alerts, and tracks playback separately from unread status. Approved original feedback takes priority. |
 | 9. Practice | Working locally | Learners can choose an option, type, dictate, or practise hands-free. Sarvam evaluates the decision and reasoning separately. One previous partial response is available for a follow-up. Analytics records anonymous free-form verdicts. Private progress stores the practice stage, attempt count, lesson version and date without answer text. My learning suggests reviewing signs, explaining the decision, continuing a lesson or returning for weekly practice. |
-| 10. Elder inbox | Working locally | Only the originating teacher can answer. Text and optional original voice replies become lesson Q&A without a learner name. In-app alerts, unread counts and open discussions update every four seconds while visible. PostgreSQL queues opt-in Web Push and email alerts for elders and learners. Chrome background delivery passed. Email verification and alerts passed with a local SMTP inbox. External delivery needs provider settings. |
+| 10. Elder inbox | Working locally | Only the originating teacher can answer. Text and optional original voice replies become lesson Q&A without a learner name. In-app alerts, unread counts and open discussions update every four seconds while visible. PostgreSQL queues opt-in Web Push for elders and learners. |
 | 11. Search and analytics | Working locally | Indexed PostgreSQL search, categories, saved steps and tips, lesson bookmarks and account progress. The admin dashboard shows lesson performance, daily activity, session and source reviews, question priority and learner ratings. Full-text results exclude private answers and transcripts. |
 
 ## Scope of verification
@@ -50,7 +50,7 @@ lessons. New teaching material comes from users. Tests use synthetic recordings.
   a fresh PostgreSQL database. No public deployment has been made.
 - A private S3-compatible mirror can be enabled for published audio. Reads
   validate content against PostgreSQL. Integration checks use simulated S3.
-- Live SMTP and an actual cloud bucket require provider configuration.
+- An actual cloud bucket requires provider configuration.
   Evaluate real elder recordings, accents and accessibility before a pilot.
   Hosting, TLS, shared throttling, consent and retention procedures, backup
   scheduling and disaster recovery still need operational decisions.

@@ -15,9 +15,11 @@ nav button{height:100%;border-bottom:3px solid transparent}
 .green,.gold,.chips button{border-radius:40px;padding:13px 21px;font-weight:700}
 .green{background:#174b40;color:white}
 .gold{background:#ffd083;color:#183b35;padding:15px 24px}
-.hero{margin:34px 0 40px;border-radius:26px;background:linear-gradient(90deg,#103f37 40%,transparent 63%),url(/0.png) right center/60% auto no-repeat,#103f37;color:#fff9ed;overflow:hidden}
-.intro{padding:46px 5%;width:57%}
-small{text-transform:uppercase;font-weight:700;letter-spacing:2px;font-size:12px}
+.hero{display:grid;grid-template-columns:1fr 49%;margin:32px 0 44px;border-radius:20px;background:#103f37;color:#fff9ed;overflow:hidden}
+.hero .cover{grid-column:2;grid-row:1;height:100%;min-height:0;aspect-ratio:auto;object-fit:cover;object-position:center;margin:0;border-radius:42% 0 0 42% / 90% 0 0 90%}
+.intro{grid-area:1/1;padding:clamp(28px,3.6vw,56px);padding-right:18px;min-width:0}
+.hero h1{font-size:clamp(38px,4.4vw,68px);line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}
+small{font-weight:700;font-size:14px}
 .hero small{color:#ffd083}
 h1{font-size:clamp(40px,4.6vw,66px);margin:16px 0 10px}
 p{line-height:1.6;font-size:18px}
@@ -43,7 +45,7 @@ dialog{width:min(92%,500px);padding:48px 32px 32px}
 dialog::backdrop{background:#09272299}
 audio,a{display:block;max-width:100%;margin:15px 0}
 @media(max-width:950px){
-.hero{background-size:100% 100%,auto 100%;background-position:center,right -95px center}
+
 nav,.bar{gap:10px}
 .grid{grid-template-columns:1fr 1fr}
 }
@@ -54,8 +56,9 @@ strong svg{width:27px}
 nav{order:4;width:100%;justify-content:space-around;height:48px}
 button,.chips button{font-size:13px;gap:5px}
 .green,.chips button{padding:10px 12px}
-.hero{background:linear-gradient(0deg,#103f37 calc(100% - 42vw),transparent calc(100% - 58vw)),url(/0.png) center top/100% auto no-repeat,#103f37;margin:18px 0 26px}
-.intro{width:100%;padding:46vw 22px 26px}
+.hero{display:flex;flex-direction:column;margin:18px 0 26px;border-radius:16px}
+.hero .cover{height:clamp(152px,48vw,300px);object-position:50% 32%;border-radius:0}
+.intro{padding:22px}
 .hero p{font-size:16px}
 h2{font-size:30px}
 .grid{grid-template-columns:1fr}
@@ -78,18 +81,18 @@ button:disabled{opacity:.55;cursor:wait}
 .mark[aria-pressed=true]{background:#ffd083;color:#183b35}
 dialog,article{overflow-wrap:anywhere}
 article{min-width:0}
-.entrance{display:grid;grid-template-columns:1.1fr 1fr;min-height:100svh;align-items:center;padding:24px;gap:4vw}
-.entrance section{width:min(100%,410px);margin:32px auto;padding:0 10px}
-.welcome{border-radius:28px;background:#103f37;overflow:hidden;align-self:stretch;display:flex;flex-direction:column;position:relative;color:#fffaf0}
-.welcome img{position:absolute;height:100%;width:100%;inset:0;object-position:55% center}
-.welcome>div{margin-top:auto;position:relative;padding:160px 8% 8%;background:linear-gradient(transparent,#103f37ed 46%,#103f37)}
-.welcome small{color:#ffd083}
-.welcome h1{font-size:clamp(36px,4vw,72px);line-height:1.05}
-.welcome p{max-width:390px;margin-bottom:0}
-.entrance strong{margin-bottom:44px}
-.entrance h2{margin:0 0 10px;font-size:38px}
-.entrance p{margin:0 0 22px;color:#516760;font-size:16px}
-.entrance .welcome p{margin:15px 0 0;color:#fbf8f1}
+.entrance{display:grid;grid-template-columns:54% minmax(0,1fr);min-height:100svh;align-items:center;background:#fffcf6}
+.entrance section{width:min(84%,420px);margin:44px auto}
+.welcome{position:relative;isolation:isolate;align-self:stretch;display:flex;align-items:flex-end;color:#fffaf0;background:#103f37}
+.welcome img{position:absolute;z-index:-1;inset:0;height:100%;margin:0;object-position:55% center;border-radius:0}
+.welcome>div{width:100%;padding:25% 8% 8%;background:linear-gradient(transparent,#092f29ec 66%,#092f29)}
+.welcome h1{font-size:clamp(40px,4.65vw,78px);line-height:1.06;max-width:16ch;text-wrap:balance}
+.entrance h2{margin:0 0 10px;font-size:clamp(34px,3.3vw,50px);line-height:1.15}
+.entrance p{margin:0 0 26px;color:#516760;font-size:16px}
+.entrance .welcome p{margin:18px 0 0;color:#fff3d9;font-size:19px;max-width:40ch;text-wrap:pretty}
+.entrance section>button{margin:-10px auto 22px;min-height:42px;text-decoration:underline;text-underline-offset:4px}
+.entrance .switch{flex-wrap:wrap;gap:6px}
+.entrance .switch button{min-height:44px}
 .entrance label{display:block;font-size:15px;margin:16px 0 6px}
 .entrance input,textarea{background:#fffefa;color:#183b35;padding:14px;border:1px solid #cfcec4;width:100%;border-radius:12px;margin-top:6px;font:inherit}
 .entrance input:focus,textarea:focus{outline:2px solid #398474}
@@ -123,9 +126,13 @@ summary{cursor:pointer}
 @media(max-width:900px){
 .profile span{display:none}
 .bar{gap:8px}
-.entrance{grid-template-columns:1fr;gap:0;padding:0 16px}
-.welcome{display:none}
-.entrance strong{margin-bottom:32px}
+.entrance{display:flex;flex-direction:column}
+.entrance section{width:min(calc(100% - 44px),440px);margin:28px auto}
+.welcome{height:clamp(142px,24svh,240px)}
+.welcome img{object-position:50% 24%}
+.welcome>div{display:none}
+.entrance.signup .welcome{height:112px}
+.entrance .accountTitle{margin-bottom:26px}
 }
 @media(max-width:490px){
 .bar strong{font-size:20px;gap:2px}
@@ -210,8 +217,7 @@ html:not([lang=en],[lang=hi-Latn]) small{text-transform:none;font-size:14px}
 .alertSettings strong{display:block;margin:15px 0 6px}
 .alertSettings p{font-size:14px;margin:7px 0;line-height:1.45}
 .bar .alertSettings button{padding:8px 12px;background:#215749;color:white;border-radius:10px;font-size:14px}
-.alertSettings input{display:block;width:100%;padding:9px;margin:8px 0;letter-spacing:4px}
-.alertSettings form{margin-bottom:8px}
+
 .announcementSettings{margin:0 0 12px;padding:14px;border:1px solid #d1dcce;border-radius:14px;background:#f3f7ed;color:#234f41}
 .announcementSettings label{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700}
 .announcementSettings input{width:20px;height:20px;accent-color:#215749;margin:0}
@@ -266,3 +272,50 @@ dialog.recovery,.bar dialog.recovery{width:min(420px,92vw);padding:28px;max-heig
 .solo .narrateActions,.solo .narrate>p[aria-live]{display:none}
 .narrationPlayer.speaking{position:sticky;top:-20px;z-index:1}
 @media(prefers-reduced-motion:reduce){.sign,.tile,.bars i,.meaning p{transition:none!important}}
+
+/* Shared typography and controls */
+body{background:#faf8f1}
+header{background:#fffcf6}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #cf692e;outline-offset:3px}
+button:disabled{cursor:wait}
+.entrance input,.entrance .green,.roles button{border-radius:10px}
+.entrance .green{min-height:54px;font-size:17px}
+.entrance form>label{font-weight:700}
+.entrance input{background:white;font-size:16px;font-weight:500}
+.entrance .accountTitle{gap:12px;flex-wrap:wrap}
+.shelf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin:28px 0 24px}
+.shelf h2,.shelf .chips{margin:0}
+.shelf .chips{gap:7px}
+.shelf .chips button{font-size:15px;padding:10px 14px;min-height:44px}
+.hero small,.card small{font-size:15px}
+.hero p{max-width:44ch;text-wrap:pretty}
+.hero .by{margin:18px 0;flex-wrap:wrap}
+.hero .narrate button{min-height:42px;padding:9px 14px}
+.hero .actions .gold{font-size:16px;min-height:48px}
+.grid{row-gap:36px}
+.grid article{min-width:0}
+.card{gap:6px;color:#49635a;overflow-wrap:anywhere}
+.card b{color:#143d34;line-height:1.2;text-wrap:pretty}
+.card img{border-radius:14px;aspect-ratio:1.55}
+.card:hover{opacity:1}
+.card:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.alertSettings summary,.alertSettings strong{font:700 16px 'DM Sans',sans-serif;letter-spacing:normal}
+.alertSettings summary{padding:6px 0}
+.bar .alertSettings button{min-height:44px}
+@media(max-width:600px){
+ .hero h1{font-size:clamp(30px,8.5vw,40px);margin:10px 0}
+ .shelf .chips button{padding:8px 12px;font-size:14px}
+ .bar nav button{min-height:44px;font-size:14px}
+ .entrance .accountTitle strong{font-size:26px}
+ .entrance .language{max-width:42%}
+ .entrance .green{margin-top:20px}
+ .entrance .hint{min-height:42px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .welcome img{animation:arrive .3s ease-out}
+ @keyframes arrive{from{opacity:.65}to{opacity:1}}
+ .green,.gold,.chips button,.card img{transition:background-color .18s,transform .18s}
+ .card:hover img{transform:translateY(-3px)}
+ .green:hover{background:#0d3a30;opacity:1}
+ .gold:hover{background:#ffdb9e;opacity:1}
+}

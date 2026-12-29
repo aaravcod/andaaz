@@ -31,11 +31,11 @@ start a separate server using temporary SQLite. Leave port 8000 running.
 
 For delivery checks, install test dependencies with
 `& .\.venv\Scripts\python.exe -m pip install -r requirements-test.txt`.
-The PostgreSQL alert test rolls back, captures mail on loopback and simulates
+The PostgreSQL alert test rolls back and simulates
 push provider responses including a transient failure and an expired device.
 The Chrome alert test uses a disposable profile. Add `--live` to
 `backend.smoke --alerts` to send one Web Push notification to that profile
-through Chrome's push service. No real email recipients are contacted.
+through Chrome's push service.
 
 ```powershell
 Set-Location 'D:\PROJECTS\andaaz'
@@ -103,8 +103,8 @@ when the request succeeds.
   is signed out on the next protected request, the old password and used key
   fail, and the new password works. Generate a replacement key.
 - [ ] In both accounts open the bell. Enable **Voice announcements** and
-  **Push and email alerts → Enable push**. Use normal browser profiles.
-  Allow notifications in the browser and OS. Leave email off without SMTP.
+  **Background notifications → Enable push**. Use normal browser profiles.
+  Allow notifications in the browser and OS.
 
 ## 4. Elder capture and extraction
 
@@ -207,9 +207,6 @@ when the request succeeds.
 - [ ] Publish one voice reply with audio sharing unchecked. Verify only
   the corrected text appears and no audio player is available to learners.
   Check that another elder cannot see or answer the pending question.
-- [ ] If SMTP is configured, verify a test inbox using the six-digit code,
-  check both question and reply emails, follow the link, then unsubscribe.
-  Without SMTP, mark real delivery untested and run the local mail checks.
 - [ ] As the publishing elder open **Edit lesson and view history** in two
   tabs. Publish a change to a quoted step in one tab. An older edit in the
   other tab must be rejected. Reload as learner. The new wording must appear

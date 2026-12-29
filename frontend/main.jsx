@@ -2,7 +2,7 @@ import {ReadAloud,LessonNarration,stopSpeech} from './Narration'
 import {t,tr,locale,languageHeaders,stepLabel,Language,SpeechPreference} from './language'
 import React,{useState,useRef,useEffect} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Bookmark,Compass,BookOpen,Mic,Search,Play,Flower,Clock,Star,X,ArrowRight,Leaf,Spool,CookingPot,Amphora,LayoutGrid} from 'lucide-react'
+import {Bookmark,Compass,BookOpen,Mic,Search,Play,Flower,Clock,X,ArrowRight,Leaf,Spool,CookingPot,Amphora,LayoutGrid} from 'lucide-react'
 import '@fontsource/dm-sans/latin-500.css'
 import '@fontsource/dm-sans/latin-700.css'
 import '@fontsource/fraunces/latin-600.css'
@@ -102,20 +102,20 @@ function App({user,logout}){
  {locale==='as'&&<p className="note" role="note">লিখিত পাঠ আৰু প্ৰশ্ন অসমীয়াত। স্বয়ংক্ৰিয় কণ্ঠপাঠ ইংৰাজীত শুনিব। মূল ৰেকৰ্ডিং সলনি নহয়।</p>}
  {page==='Questions'?<Inbox target={target} notices={feed.data?.items}/>:<>
  {show&&<input autoFocus maxLength={160} placeholder={t("Search skills or teachers")} value={q} onChange={e=>search(e.target.value)}/>}
- {home&&<div className="hero"><div className="intro">
-   <small><Star fill="currentColor"/> {t("Featured lesson")}</small>
+ {home&&<div className="hero"><img className="cover" alt="" src={'/'+Math.max(0,categories.indexOf(featured.category)%4)+'.png'}/><div className="intro">
+   <small>{t("Featured lesson")}</small>
    <h1>{featured.title}</h1><p>{featured.description}</p>
    <div className="by">{t("With")} {featured.teacher} <span>·</span> <Clock/> {t("3 min")}</div>
    <ReadAloud lessonId={featured.id} text={[featured.title,featured.description]} label={tr('Listen to introduction','परिचय सुनें','Introduction sunein')}/>
    <div className="actions"><button className="gold" disabled={busy} onClick={()=>open(featured)}>
    <Play fill="currentColor"/>{featured.step==null?t("Start lesson"):featured.step===3?t("Review lesson"):t("Continue lesson")}</button>{mark(featured)}</div>
  </div></div>}
- <h2>{page==='Explore'?t("Explore lessons"):t(page)}</h2>
+ <div className="shelf"><h2>{page==='Explore'?t("Explore lessons"):t(page)}</h2>
  <div className="chips">{['All',...categories].map((x,i)=>{
    if(x==='Other'&&!items.some(t=>t.category===x))return null
    const Icon=[LayoutGrid,CookingPot,Amphora,Leaf,Spool,Flower][i]
-   return <button key={x} className={cat===x?'green':''} onClick={()=>filter(x)}><Icon/>{t(x)}</button>
- })}</div>
+   return <button key={x} aria-pressed={cat===x} className={cat===x?'green':''} onClick={()=>filter(x)}><Icon/>{t(x)}</button>
+ })}</div></div>
  {page==='My learning'&&!q&&id===null&&<LearningPath items={items} category={cat} open={(item,stage)=>{
    open(item)
    const target={signs:'.signs',decide:'.practice',explain:'.freePractice',review:'.practice'}[stage]

@@ -192,16 +192,6 @@ class ReplyAudio(Base):
     transcript: Mapped[str]
     token: Mapped[str | None] = mapped_column(String(32))
 
-class EmailAlert(Base):
-    __tablename__ = "email_alerts"
-    owner: Mapped[str] = mapped_column(ForeignKey("accounts.id"), primary_key=True)
-    locale: Mapped[str]
-    enabled: Mapped[bool] = mapped_column(default=False)
-    code_hash: Mapped[str | None]
-    requested: Mapped[int]
-    attempts: Mapped[int] = mapped_column(default=0)
-
-
 class PushDevice(Base):
     __tablename__ = "push_devices"
     session_id: Mapped[str] = mapped_column(ForeignKey("login_sessions.digest", ondelete="CASCADE"), primary_key=True)
@@ -214,7 +204,7 @@ class Delivery(Base):
     __tablename__ = "alert_deliveries"
     id: Mapped[int] = mapped_column(primary_key=True)
     notification_id: Mapped[int] = mapped_column(ForeignKey("notifications.id", ondelete="CASCADE"))
-    # A null device represents the recipient's verified mailbox.
+    # Keep nullable for legacy jobs.
     device: Mapped[str | None] = mapped_column(ForeignKey("push_devices.session_id", ondelete="CASCADE"))
     due: Mapped[int] = mapped_column(index=True)
     attempts: Mapped[int] = mapped_column(default=0)

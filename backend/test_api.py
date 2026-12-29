@@ -739,13 +739,10 @@ class ApiTests(unittest.TestCase):
         import json,re
         from backend.languages import LANGUAGES,command
         from backend.announcements import LINES
-        from backend.alerts import ALERT_FOOTER,VERIFICATION
         phrases=json.loads((Path(__file__).parents[1]/'frontend/phrases.json').read_text(encoding='utf8'))
         for text in LINES.values():
             self.assertEqual(set(text),set(LANGUAGES))
-        self.assertEqual(set(ALERT_FOOTER),set(LANGUAGES))
         for code in ('te','mr','gu','kn','ml','pa','or','as'):
-            self.assertIn('{code}',VERIFICATION[code][1])
             for key,values in phrases.items():
                 self.assertTrue(values.get(code), (key,code))
                 self.assertEqual(re.findall(r'{[a-z]+}',key),re.findall(r'{[a-z]+}',values[code]))

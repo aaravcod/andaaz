@@ -1,5 +1,4 @@
 -r requirements.txt
 httpx2==2.18.2
-aiosmtpd==1.4.6
 playwright
 moto[s3]==5.2.7

@@ -45,8 +45,8 @@ installation generate a new value once in a private terminal with
 
 Vercel supplies `VERCEL_PROJECT_PRODUCTION_URL` and `VERCEL_URL`. Set
 `APP_URL` only to override the default, for example with a custom HTTPS
-origin without a path. `VAPID_SUBJECT` defaults to that origin. SMTP and the
-S3 audio mirror are optional. Do not configure a web port or a start command.
+origin without a path. `VAPID_SUBJECT` defaults to that origin. The
+S3 audio mirror is optional. Do not configure a web port or a start command.
 
 ## Verify
 
@@ -62,7 +62,15 @@ over the public HTTPS URL. Health verifies PostgreSQL, not the Sarvam key.
   expire after ten minutes and are cleared during later uploads or alert work.
   The live caption socket rotates after four minutes. At the end the full WAV
   is saved over HTTPS for normal processing. Keep the tab open until it saves.
-- Push and optional email delivery run after questions and replies. Unsent
+- Push delivery runs after questions and replies. Unsent
   jobs retry on later inbox requests. There is no always-on worker when idle.
 - This is a demo deployment. Monitor Neon storage and Sarvam usage. Restrict
   access while testing and add shared quotas before a broad public launch.
+
+## Admin dashboard
+
+After the first successful site visit, run `python -m backend.create_admin --neon`
+from the project with the virtual environment active. Paste the production Neon
+connection string into the hidden prompt, then supply an unused email and a
+unique password. This targets the existing schema without editing your local
+.env. Log in normally on the live site. Keep the connection string private.

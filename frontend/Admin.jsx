@@ -32,11 +32,11 @@ function Activity({rows,days,range,metric,select}){
     <div className="metric">{Object.keys(metrics).map(k=>
       <button key={k} aria-pressed={metric===k} onClick={()=>select(k)}>{k}</button>)}</div>
     <div className="legend">{keys.map((k,i)=><span key={k}><i style={{background:colors[i]}}/>{metrics[metric][k]} · {total(rows,k)}</span>)}</div>
-    <div className="plot">
+    <div className="plot" role="group" aria-label={metric+" activity by date in UTC"}>
       {!max&&<span>No {metric.toLowerCase()} activity in this period</span>}
       {rows.map((row,j)=>{
         const description=labels[j]+' · '+keys.map(k=>metrics[metric][k]+' '+(row[k]||0)).join(', ')
-        return <div key={row.day} className="column" tabIndex={sum(row)?0:undefined} aria-label={description}
+        return <div key={row.day} role="img" className="column" tabIndex={sum(row)?0:undefined} aria-label={description}
           data-label={description} style={{'--point':j<rows.length/3?'0%':j>=rows.length*2/3?'-100%':'-50%'}}>
           {keys.map((k,i)=><i key={k} style={{background:colors[i],height:84*(row[k]||0)/(max||1)+'%'}}/>)}
           {sum(row)>0&&days==='7'&&sum(row)}
@@ -44,7 +44,7 @@ function Activity({rows,days,range,metric,select}){
       })}
     </div>
     <div className="axis">{(days==='7'?labels:[labels[0],labels[Math.floor(labels.length/2)],labels.at(-1)]).map(label=><span key={label}>{label}</span>)}</div>
-    <p className="sub">{metric==='Practice'?'Free-form attempts only. ':metric==='Learning'?'Finishes include repeated completions. ':''}Daily tracking starts from the dashboard update. Dates are UTC.</p>
+    <p className="sub">{metric==='Practice'?'Free-form attempts only. ':metric==='Learning'?'Finishes include repeated completions. ':''}Dates are UTC. Overview totals cover all time.</p>
   </section>
 }
 
@@ -64,9 +64,9 @@ function Overview({stats:s,go,days,range,open,metric,select}){
         <b>{value}</b><span>{note}</span></div>)}</div>
     <div className="adminSplit">
       <Activity rows={s.activity} days={days} range={range} metric={metric} select={select}/>
-      <section className="panel quick"><small>Administration</small><h2>Review queue</h2>
+      <section className="panel quick"><h2>Review queue</h2>
         {[['Sessions',s.sessions,'Recorded sessions'],['Questions',s.pending,'Waiting for elders'],['Feedback',ratings,'Learner ratings']].map(([key,n,label])=>
-          <button key={key} onClick={()=>go(key)}><b>{n}</b>{label}<ArrowUpRight/></button>)}
+          <button key={key} onClick={()=>go(key,key==='Questions'?'Pending':'All')}><b>{n}</b>{label}<ArrowUpRight/></button>)}
       </section>
     </div>
     <div className="panel"><div className="spread"><h2>Lesson performance</h2><button onClick={()=>go('Lessons')}>All lessons <ArrowUpRight/></button></div>
@@ -128,8 +128,8 @@ const filters={
   Lessons:['Published','Starter'],Sessions:['Shared','Published','Private'],
   Questions:['Pending','Priority','Answered'],Feedback:['1 star','2 stars','3 stars','4 stars','5 stars']
 }
-function Browse({page,rows,open,flag,busy}){
-  const [query,search]=useState(''),[filter,pick]=useState('All')
+function Browse({page,rows,open,flag,busy,initialFilter}){
+  const [query,search]=useState(''),[filter,pick]=useState(initialFilter)
   const items=rows.filter(r=>{
     const state=r.status||(page==='Questions'?(r.answer?'Answered':'Pending'):
       page==='Feedback'?r.rating+(r.rating===1?' star':' stars'):r.recording?'Published':'Starter')
@@ -143,7 +143,7 @@ function Browse({page,rows,open,flag,busy}){
         {['All',...filters[page]].map(k=><option key={k}>{k}</option>)}
       </select>
     </div>
-    <p className="sub">{notes[page]}</p>
+    <p className="sub"><span role="status">{items.length} of {rows.length}</span> · {notes[page]}</p>
     {!items.length?<p>{rows.length?'No matching results.':'No '+page.toLowerCase()+' yet.'}</p>:
       page==='Lessons'?<LessonTable lessons={items} open={open}/>:
       items.map((r,i)=><div className="spread entry" key={r.id??i}>
@@ -166,8 +166,13 @@ function Browse({page,rows,open,flag,busy}){
 
 export default function Admin({logout}){
   const [metric,select]=useState('Learning')
-  const [page,go]=useState('Overview'),[days,range]=useState('7'),[path,open]=useState('')
+  const [page,setPage]=useState('Overview'),[days,range]=useState('7'),[path,open]=useState('')
   const [data,set]=useState(null),[error,report]=useState(''),[busy,wait]=useState(false),[version,reload]=useState(0)
+  const [initialFilter,setFilter]=useState('All')
+  function go(name,filter='All'){
+    setFilter(filter)
+    setPage(name)
+  }
   const endpoint=['Overview','Lessons'].includes(page)?'dashboard?days='+days:page.toLowerCase()
   useEffect(()=>{
     const abort=new AbortController()
@@ -191,12 +196,13 @@ export default function Admin({logout}){
         <button key={name} aria-current={page===name?'page':undefined} onClick={()=>go(name)}>{name}</button>)}</nav>
       <button onClick={logout}><LogOut/>Log out</button>
     </div></header>
-    <main className="wrap">
+    <main className="wrap" aria-busy={busy}>
       <div className="spread heading"><div><small>Admin dashboard</small><h1>{page}</h1></div>
         <button disabled={busy} onClick={()=>reload(n=>n+1)}><RefreshCw/>{busy?'Loading…':'Refresh'}</button></div>
       {error&&<p role="alert">{error}</p>}
+      {busy&&!result&&<p role="status">Loading {page.toLowerCase()}…</p>}
       {result&&(page==='Overview'?<Overview stats={result} go={go} days={days} range={range} open={open} metric={metric} select={select}/>:
-        <Browse key={page} page={page} rows={page==='Lessons'?result.lessons:result} open={open} flag={flag} busy={busy}/>)}
+        <Browse key={page+initialFilter} initialFilter={initialFilter} page={page} rows={page==='Lessons'?result.lessons:result} open={open} flag={flag} busy={busy}/>)}
       {path&&<Review path={path} close={()=>open('')}/>}
     </main>
   </div>
