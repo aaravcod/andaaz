@@ -1,11 +1,12 @@
 import {ReadAloud,LessonNarration} from './Narration'
 import React,{useEffect,useRef,useState} from 'react'
-import {Flower,RefreshCw,LogOut,BookOpen,Users,MessageCircle,CheckCircle2,ArrowUpRight,Star,X,LockKeyhole,Flag,Search} from 'lucide-react'
-import {api,audioPath} from './api'
+import {Flower,LayoutDashboard,AudioLines,RefreshCw,LogOut,BookOpen,Users,MessageCircle,CheckCircle2,ArrowUpRight,Star,X,LockKeyhole,Flag,Search} from 'lucide-react'
+import {api,audioPath,categories} from './api'
 import './admin.css'
 import {Knowledge} from './Knowledge'
 
 const sections=['Overview','Lessons','Sessions','Questions','Feedback']
+const icons={Overview:LayoutDashboard,Lessons:BookOpen,Sessions:AudioLines,Questions:MessageCircle,Feedback:Star}
 const total=(rows,key)=>rows.reduce((n,row)=>n+(row[key]||0),0)
 const count=(n,label)=>n+' '+label+(n===1?'':'s')
 const percent=(n,d)=>d?Math.round(n/d*100)+'%':'—'
@@ -23,6 +24,7 @@ function Activity({rows,days,range,metric,select}){
   const keys=Object.keys(metrics[metric])
   const sum=row=>keys.reduce((n,k)=>n+(row[k]||0),0)
   const max=Math.max(0,...rows.map(sum))
+  const activeDays=rows.filter(sum).length
   const labels=rows.map(row=>dates.format(new Date(row.day)))
   return <section className="panel">
     <div className="spread"><h2>Daily activity</h2>
@@ -31,7 +33,7 @@ function Activity({rows,days,range,metric,select}){
     </div>
     <div className="metric">{Object.keys(metrics).map(k=>
       <button key={k} aria-pressed={metric===k} onClick={()=>select(k)}>{k}</button>)}</div>
-    <div className="legend">{keys.map((k,i)=><span key={k}><i style={{background:colors[i]}}/>{metrics[metric][k]} · {total(rows,k)}</span>)}</div>
+    <div className="legend"><strong>{activeDays} of {rows.length} days active</strong>{keys.map((k,i)=><span key={k}><i style={{background:colors[i]}}/>{metrics[metric][k]} · {total(rows,k)}</span>)}</div>
     <div className="plot" role="group" aria-label={metric+" activity by date in UTC"}>
       {!max&&<span>No {metric.toLowerCase()} activity in this period</span>}
       {rows.map((row,j)=>{
@@ -43,8 +45,8 @@ function Activity({rows,days,range,metric,select}){
         </div>
       })}
     </div>
-    <div className="axis">{(days==='7'?labels:[labels[0],labels[Math.floor(labels.length/2)],labels.at(-1)]).map(label=><span key={label}>{label}</span>)}</div>
-    <p className="sub">{metric==='Practice'?'Free-form attempts only. ':metric==='Learning'?'Finishes include repeated completions. ':''}Dates are UTC. Overview totals cover all time.</p>
+    <div className="axis" data-days={days}>{(days==='7'?labels:[labels[0],labels[Math.floor(labels.length/2)],labels.at(-1)]).map(label=><span key={label}>{label}</span>)}</div>
+    <p className="sub">{metric==='Practice'?'Free-form attempts only. ':metric==='Learning'?'Finishes include repeated completions. ':''}Dates are UTC.</p>
   </section>
 }
 
@@ -59,14 +61,16 @@ function Overview({stats:s,go,days,range,open,metric,select}){
     [MessageCircle,'Pending questions',s.pending,s.answered+' answered']
   ]
   return <>
-    <div className="stats">{cards.map(([Icon,label,value,note])=>
+    <div className="stats" aria-label="All-time totals">{cards.map(([Icon,label,value,note])=>
       <div key={label} className="panel"><div className="spread">{label}<Icon size={21}/></div>
         <b>{value}</b><span>{note}</span></div>)}</div>
     <div className="adminSplit">
       <Activity rows={s.activity} days={days} range={range} metric={metric} select={select}/>
       <section className="panel quick"><h2>Review queue</h2>
-        {[['Sessions',s.sessions,'Recorded sessions'],['Questions',s.pending,'Waiting for elders'],['Feedback',ratings,'Learner ratings']].map(([key,n,label])=>
-          <button key={key} onClick={()=>go(key,key==='Questions'?'Pending':'All')}><b>{n}</b>{label}<ArrowUpRight/></button>)}
+        {[['Questions',s.pending,'Waiting for elders'],['Sessions',s.sessions,'Recorded sessions'],['Feedback',ratings,'Learner ratings']].map(([key,n,label])=>{
+          const Icon=icons[key]
+          return <button key={key} onClick={()=>go(key,key==='Questions'?'Pending':'All')}><Icon/>{label}<b>{n}</b><ArrowUpRight/></button>
+        })}
       </section>
     </div>
     <div className="panel"><div className="spread"><h2>Lesson performance</h2><button onClick={()=>go('Lessons')}>All lessons <ArrowUpRight/></button></div>
@@ -78,9 +82,12 @@ function LessonTable({lessons,open}){
   return <div className="tableScroll"><table>
     <thead><tr>{['Lesson','Starts','Finished','Completion','Saved','Rating'].map(x=><th key={x}>{x}</th>)}</tr></thead>
     <tbody>{lessons.map(l=><tr key={l.id}>
-      <td><button onClick={()=>open('/lessons/'+l.id)}>{l.title}<ArrowUpRight/></button>
-        <span>{l.teacher} · {l.recording?'Published':'Starter'}</span></td>
-      <td>{l.starts}</td><td>{l.completed}</td><td>{percent(l.completed,l.starts)}</td><td>{l.saved}</td>
+      <td><div className="lessonCell">
+        <img src={'/'+Math.max(0,categories.indexOf(l.category)%4)+'.png'} alt=""/>
+        <div><button onClick={()=>open('/lessons/'+l.id)}>{l.title}<ArrowUpRight/></button>
+        <span>{l.teacher} · {l.recording?'Published':'Starter'}</span></div>
+      </div></td>
+      <td>{l.starts}</td><td>{l.completed}</td><td><div className="completion">{l.starts>0&&<meter min="0" max={l.starts} value={l.completed} aria-label="Lesson completion"/>}{percent(l.completed,l.starts)}</div></td><td>{l.saved}</td>
       <td>{l.ratings?l.average.toFixed(1)+' ('+l.ratings+')':'—'}</td>
     </tr>)}</tbody>
   </table></div>
@@ -172,6 +179,7 @@ export default function Admin({logout}){
   function go(name,filter='All'){
     setFilter(filter)
     setPage(name)
+    window.scrollTo(0,0)
   }
   const endpoint=['Overview','Lessons'].includes(page)?'dashboard?days='+days:page.toLowerCase()
   useEffect(()=>{
@@ -190,14 +198,17 @@ export default function Admin({logout}){
   }
   const result=data?.endpoint===endpoint?data.value:null
   return <div className="admin" lang="en">
-    <header><div className="wrap adminBar">
-      <strong><Flower size={32}/>Andaaza</strong>
-      <nav aria-label="Administration">{sections.map(name=>
-        <button key={name} aria-current={page===name?'page':undefined} onClick={()=>go(name)}>{name}</button>)}</nav>
-      <button onClick={logout}><LogOut/>Log out</button>
-    </div></header>
+    <header className="adminBar">
+      <div className="adminBrand"><strong><Flower size={32}/>Andaaza</strong><span>Admin dashboard</span></div>
+      <nav aria-label="Administration">{sections.map(name=>{
+        const Icon=icons[name]
+        return <button key={name} aria-current={page===name?'page':undefined} onClick={()=>go(name)}><Icon/>{name}</button>
+      })}</nav>
+      <button className="signOut" onClick={logout}><LogOut/>Log out</button>
+    </header>
     <main className="wrap" aria-busy={busy}>
-      <div className="spread heading"><div><small>Admin dashboard</small><h1>{page}</h1></div>
+      <div className="spread heading"><div><h1>{page}</h1>
+        {page==='Overview'&&<p className="sub">All-time totals across Andaaza</p>}</div>
         <button disabled={busy} onClick={()=>reload(n=>n+1)}><RefreshCw/>{busy?'Loading…':'Refresh'}</button></div>
       {error&&<p role="alert">{error}</p>}
       {busy&&!result&&<p role="status">Loading {page.toLowerCase()}…</p>}

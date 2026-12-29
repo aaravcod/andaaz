@@ -1,43 +1,16 @@
-.admin{--line:#e6e1d6;--muted:#586e67;padding-bottom:64px}
-.adminBar,.admin .spread{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.adminBar{min-height:76px}
-.adminBar nav{height:76px;gap:22px}
-.adminBar nav [aria-current]{color:#b04926;border-bottom-color:currentColor}
-.admin .heading{margin:36px 0 24px}
-.admin h1{font-size:46px;margin:6px 0 0}
-.admin h2{font-size:26px;margin:0}
-.admin .heading button,.admin select,.admin .browse label{font:inherit;font-size:14px;border-radius:24px;background:#fffdf8;padding:10px 16px;border:1px solid #d6dbce;color:inherit;cursor:pointer;width:auto;margin:0}
-.admin .panel{border:1px solid var(--line);background:#fffdf8;border-radius:22px;padding:25px;min-width:0}
-.admin .stats,.adminSplit{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:20px}
-.admin .stats b{font-size:38px;display:block;margin:12px 0 3px}
-.admin .stats svg{color:#bf552c}
-.admin .stats span,.admin td span,.admin .sub,.admin .legend,.admin .axis{color:var(--muted);font-size:14px}
-.adminSplit{grid-template-columns:2.1fr 1fr}
-.admin .quick{background:radial-gradient(circle at 100% 10%,#23604d,transparent 55%),#123f36;color:#fffaf1;border:0;display:flex;flex-direction:column}
-.admin .quick small,.admin .quick b{color:#ffd28c}
-.admin .quick h2{margin:10px 0 20px;font-size:30px}
-.admin .quick button{border-top:1px solid #ffffff36;flex:1;gap:14px;padding:20px 0;text-align:left}
-.admin .quick b{font-size:32px;min-width:32px}
-.admin .quick svg{margin-left:auto}
-.admin .metric,.admin .legend,.admin .legend span,.admin .entry span,.admin .browse label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.admin .metric{margin:20px 0 14px;gap:3px}
-.admin .metric button{padding:7px 11px;font-size:14px;border-radius:16px}
-.admin .metric [aria-pressed=true]{background:#e1efe6;color:#124836}
-.admin .legend{gap:12px}
-.admin .legend i{width:10px;height:10px;border-radius:3px}
 .admin .plot{height:145px;display:flex;background:repeating-linear-gradient(to top,#ece9e1 0 1px,transparent 1px 25%);align-items:flex-end;position:relative;margin:12px 0 6px}
 .admin .plot span{position:absolute;top:40%;text-align:center;width:100%;font-size:14px;color:var(--muted);background:#fffdf8;padding:6px}
 .admin .column{flex:1;display:flex;flex-direction:column-reverse;align-items:center;height:100%;font-size:13px;position:relative}
 .admin .column i{width:70%;max-width:36px;border-radius:3px}
 .admin .column:is(:hover,:focus)::after{content:attr(data-label);background:#143f36;color:white;border-radius:10px;padding:10px;position:absolute;bottom:95%;width:148px;left:50%;transform:translateX(var(--point));z-index:2}
-.admin .axis{display:flex;justify-content:space-around;font-size:12px}
+.admin .axis{display:flex;justify-content:space-between}
 .admin .sub{margin:15px 0 0}
 .admin .tableScroll{overflow:auto}
 .admin table{width:100%;border-collapse:collapse;text-align:right;font-size:15px}
 .admin th,.admin td{padding:16px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
 .admin th{font-size:13px;color:var(--muted)}
 .admin tr:last-child td{border-bottom:0}
-.admin :is(th,td):first-child{text-align:left;padding-left:0;white-space:normal;min-width:176px;overflow-wrap:anywhere}
+.admin :is(th,td):first-child{text-align:left;padding-left:0;white-space:normal;min-width:226px;overflow-wrap:anywhere}
 .admin td button{padding:0;font-weight:700;text-align:left;margin:0 0 3px}
 .admin td svg{flex-shrink:0;color:#b04926}
 .admin .browse label{flex-wrap:nowrap;max-width:100%;cursor:text}
@@ -53,44 +26,100 @@
 .lessonRating summary{cursor:pointer;font-weight:700}
 .lessonRating button svg{width:26px;height:26px}
 .lessonRating .actions{gap:4px}
+
+.admin{--line:#dedfd4;--muted:#56695f;display:grid;grid-template-columns:clamp(218px,18vw,274px) minmax(0,1fr);min-height:100svh;background:#f6f6ef;font-variant-numeric:tabular-nums}
+.adminBar{position:sticky;top:0;height:100svh;overflow:auto;display:flex;flex-direction:column;background:#103f37;color:#fff9ed;border:none;padding:36px 18px 20px}
+.adminBrand{padding:0 10px}
+.adminBrand strong svg{color:#ffc683}
+.adminBrand span{display:block;color:#cfdfd5;font-size:15px;margin:7px 0}
+.adminBar nav{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:6px;margin:42px 0 18px;height:auto}
+.adminBar button{padding:15px 14px;border:0;border-radius:10px;gap:13px;font-size:16px;height:auto}
+.adminBar button:hover{background:#ffffff16;opacity:1}
+.adminBar nav [aria-current]{background:#ffda9f;color:#143e35;font-weight:700}
+.adminBar .signOut{margin-top:auto}
+.admin main.wrap{align-self:start;width:min(92%,1320px);min-width:0;margin:0 auto;padding:40px 0 55px}
+.admin .spread{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.admin .heading{margin:0 0 24px}
+.admin h1{font-size:clamp(40px,4vw,60px);line-height:1.08;margin:0}
+.admin h2{font-size:27px;margin:0}
+.admin .heading .sub{margin:6px 0 0;font-size:16px}
+.admin .heading button,.admin select,.admin .browse label{background:#fffefa;color:inherit;border:1px solid #cfd6c9;border-radius:10px;padding:10px 14px;min-height:42px;font:inherit;font-size:15px;cursor:pointer;width:auto;margin:0}
+.admin .heading button{color:#fff;background:#164b40;border:0}
+.admin .panel{background:#fffefa;border:1px solid var(--line);border-radius:16px;min-width:0;padding:clamp(18px,2vw,28px)}
+.admin .stats,.adminSplit{display:grid;gap:20px;margin-bottom:22px}
+.admin .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-block:1px solid #cdd4c9;padding-block:18px}
+.admin .stats .panel{border:0;border-radius:0;background:transparent;padding:4px clamp(10px,1.6vw,28px)}
+.admin .stats .panel:first-child{padding-left:0}
+.admin .stats .panel+.panel{border-left:1px solid #cdd4c9}
+.admin .stats .spread{justify-content:flex-start;gap:8px}
+.admin .stats svg{order:-1;color:#b14c26}
+.admin .stats b{font-size:clamp(36px,3.4vw,54px);display:block;line-height:1.12;margin:12px 0 4px}
+.admin .stats span,.admin td span,.admin .sub,.admin .legend,.admin .axis{color:var(--muted);font-size:14px}
+.adminSplit{grid-template-columns:minmax(0,1.95fr) minmax(305px,1fr)}
+.admin .quick{display:flex;flex-direction:column;background:#ffedce;border-color:#efd6ac}
+.admin .quick h2{margin-bottom:16px}
+.admin .quick button{border-top:1px solid #ddc9a8;flex:1;padding:16px 0;text-align:left;font-size:16px}
+.admin .quick button:hover{color:#963b1c;opacity:1}
+.admin .quick button svg:first-child{color:#9b4425;flex:none}
+.admin .quick b{font-size:32px;margin-left:auto}
+.admin .metric,.admin .legend,.admin .legend span,.admin .entry span,.admin .browse label,.admin .lessonCell,.admin .completion{display:flex;align-items:center;gap:8px}
+.admin .metric,.admin .legend{flex-wrap:wrap;margin:18px 0 12px}
+.admin .metric{gap:3px;border-bottom:1px solid var(--line)}
+.admin .metric button{font-size:14px;padding:10px 8px;min-height:42px;border-bottom:3px solid transparent}
+.admin .metric [aria-pressed=true]{border-color:#b24d27;color:#a0411f;font-weight:700}
+.admin .legend{gap:10px 16px}
+.admin .legend strong{font:700 15px 'DM Sans',sans-serif;letter-spacing:0;color:#183b35;margin-right:auto}
+.admin .legend i{width:10px;height:10px;border-radius:3px}
+.admin .axis{font-size:12px}
+.admin .axis[data-days="7"]{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.admin .lessonCell{gap:14px}
+.admin .lessonCell img{width:58px;height:48px;border-radius:8px;margin:0}
+.admin .lessonCell button{white-space:normal;overflow-wrap:anywhere}
+.admin .lessonCell svg{flex:none}
+.admin .completion{justify-content:flex-end}
+.admin meter{width:64px;accent-color:#287461}
+.admin .browse [role=status]{font-weight:bold;color:#124836}
+.admin .browse input{width:100%}
+@media(min-width:961px) and (max-width:1250px){
+ .admin .stats svg{display:none}
+ .admin .stats .panel{padding-inline:12px}
+ .admin .quick button{font-size:15px}
+}
 @media(max-width:960px){
- .admin .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin{display:block}
+ .adminBar{position:static;height:auto;padding:16px 4% 8px;flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:space-between}
+ .adminBrand{padding:0}
+ .adminBrand span{margin:2px 0;font-size:13px}
+ .adminBar nav{order:3;flex-direction:row;justify-content:space-between;gap:2px;margin:15px 0 0}
+ .adminBar nav button{flex-direction:column;gap:4px;font-size:clamp(12px,3.1vw,15px);padding:9px 4px;flex:1 1 0}
+ .adminBar .signOut{margin:0}
+ .admin main.wrap{padding-top:24px}
+ .admin .stats{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+ .admin .stats .panel{padding:15px}
+ .admin .stats .panel:nth-child(odd){border-left:none;padding-left:0}
+ .admin .stats .panel:nth-child(n+3){border-top:1px solid var(--line)}
  .adminSplit{grid-template-columns:100%}
- .adminBar{padding-top:14px}
- .adminBar nav{width:100%;order:4;justify-content:start;overflow-x:auto;height:48px}
 }
 @media(max-width:600px){
- .admin .heading{margin:24px 0 17px}
- .admin h1{font-size:34px}
- .admin .panel{padding:16px}
- .admin .stats,.adminSplit{gap:9px;margin-bottom:10px}
- .admin .stats .panel{padding:14px;font-size:14px}
- .admin .stats svg{display:none}
- .admin .stats span{font-size:12px}
- .admin .stats b{font-size:30px}
- .admin .metric button{padding:6px;font-size:13px}
- .admin .axis{font-size:10px}
  .admin h2{font-size:23px}
- .admin .heading button,.admin select{padding:9px 12px}
- .adminBar nav{gap:4px;justify-content:space-between;flex-wrap:wrap;height:auto}
- .adminBar nav button{font-size:clamp(12px,3.25vw,14px);padding:12px 0}
- .admin .browse label{flex:1 1 160px}
+ .admin .stats svg{display:none}
+ .admin .stats .panel{padding-right:0}
+ .admin .metric{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .admin .metric button{justify-content:center}
+ .admin .stats .spread{font-size:14px}
+ .admin .stats span{font-size:13px}
+ .admin .heading .sub{font-size:14px}
+ .admin .heading button,.admin select{padding:9px;font-size:14px}
+ .admin .browse label{flex:1 1 150px}
+ .admin .metric button{font-size:13px;padding:6px}
+ .admin .panel .axis{font-size:10px}
+ .admin .legend strong{width:100%}
+ .admin .legend{font-size:13px}
+ .admin .heading{margin-bottom:18px}
+ .admin .quick button{min-height:64px}
 }
-
-.admin .stats{gap:0;background:#fffdf8;border:1px solid var(--line);border-radius:16px}
-.admin .stats .panel{border:0;border-radius:0;background:transparent}
-.admin .stats .panel+.panel{border-left:1px solid var(--line)}
-.admin .panel{border-radius:16px}
-.admin .stats b,.admin td,.admin .legend,.admin .quick b{font-variant-numeric:tabular-nums}
-.admin .quick{background:#103f37}
-.admin .quick h2{margin:0 0 20px}
-.admin .quick button:hover{color:#ffdc98;opacity:1}
-.admin .metric button{min-height:38px}
-.admin .browse [role=status]{font-weight:bold;color:#124836}
-.admin td:first-child button{white-space:normal;overflow-wrap:anywhere;text-align:left;min-width:150px;max-width:44ch}
-.admin .tableScroll{overscroll-behavior-x:contain}
-@media(max-width:960px){
- .admin .stats .panel:nth-child(odd){border-left:0}
- .admin .stats .panel:nth-child(n+3){border-top:1px solid var(--line)}
- .admin .metric button{min-height:40px}
+@media(max-width:365px){
+ .admin .metric{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .adminBar nav{flex-wrap:wrap}
+ .adminBar nav button{flex:1 1 28%}
 }
